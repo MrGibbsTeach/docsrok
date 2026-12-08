@@ -4,8 +4,18 @@
  * markdown tables, blockquotes, horizontal rules, checkboxes, paragraphs.
  */
 
-function inlineParse(text: string): string {
+// Document text includes whatever the customer typed at onboarding, and the
+// result is injected as HTML, so escape before adding our own tags.
+function escapeHtml(text: string): string {
   return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function inlineParse(text: string): string {
+  return escapeHtml(text)
     // Bold + italic
     .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
     // Bold
@@ -15,9 +25,10 @@ function inlineParse(text: string): string {
     // Inline code
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     // Links
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-    // Checkboxes
-    .replace(/\[x\]/gi, '<span class="cb cb-checked">☑</span>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, label, url) =>
+      /^(https?:|mailto:)/i.test(url) ? `<a href="${url}" target="_blank" rel="noopener">${label}</a>` : label)
+    // Checkboxes. Lower-case x only: "[X]" is a quantity placeholder.
+    .replace(/\[x\]/g, '<span class="cb cb-checked">☑</span>')
     .replace(/\[ \]/g, '<span class="cb">☐</span>')
     // Strikethrough
     .replace(/~~(.+?)~~/g, '<del>$1</del>')

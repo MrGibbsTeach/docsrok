@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: SITE_URL, lastModified: now, changeFrequency: 'weekly', priority: 1 },
     { url: `${SITE_URL}/signup`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/resources`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE_URL}/samples/landscaping-quote-template`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     ...RESOURCE_PAGES.map((p) => ({
       url: `${SITE_URL}/resources/${p.slug}`,
       lastModified: now,

@@ -14,7 +14,7 @@ const INLINE = /(\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|~~(.+?)~~|`([^`]+)`|\
 type Style = { bold?: boolean; italics?: boolean; strike?: boolean; font?: string }
 
 function inline(text: string, style: Style = {}): ParagraphChild[] {
-  const src = text.replace(/\[x\]/gi, '☑').replace(/\[ \]/g, '☐')
+  const src = text.replace(/\[x\]/g, '☑') // "[X]" is a placeholder.replace(/\[ \]/g, '☐')
   const match = INLINE.exec(src)
   if (!match) return src ? [new TextRun({ text: src, ...style })] : []
 

@@ -93,6 +93,11 @@ export default async function ResourcePage({
           <p className="mt-4 text-xs text-muted">
             Two documents free, no credit card. Full set is a one-time $149, no subscription.
           </p>
+          <p className="mt-3 text-sm">
+            <Link href="/samples/landscaping-quote-template" className="font-semibold text-brand underline">
+              See a full sample quote template
+            </Link>
+          </p>
         </div>
       </section>
 
