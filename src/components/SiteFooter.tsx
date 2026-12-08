@@ -26,6 +26,7 @@ export function SiteFooter() {
             </div>
             <div className="mt-3 space-y-2 text-sm">
               <div><Link href="/#how-it-works" className="transition-colors hover:text-white">How it works</Link></div>
+              <div><Link href="/samples/landscaping-quote-template" className="transition-colors hover:text-white">Sample quote</Link></div>
               <div><Link href="/resources" className="transition-colors hover:text-white">Resources</Link></div>
               <div><Link href="/#pricing" className="transition-colors hover:text-white">Pricing</Link></div>
               <div><Link href="/signup" className="transition-colors hover:text-white">Start free</Link></div>

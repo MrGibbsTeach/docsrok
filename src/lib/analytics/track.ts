@@ -16,6 +16,9 @@ export type AnalyticsEvent =
   | 'checkout_started'
   | 'purchase_completed'
   | 'exit_survey'
+  | 'document_viewed'
+  | 'document_printed'
+  | 'document_downloaded'
 
 /**
  * Record one funnel event. Deliberately fire-and-forget: instrumentation must

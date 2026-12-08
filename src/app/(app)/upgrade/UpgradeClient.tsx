@@ -13,7 +13,7 @@ const INCLUDED = [
   'Subcontractor & new-hire welcome pack',
   'All 5 business policy documents',
   'Customised to your trade and state',
-  'Print-to-PDF download',
+  'Word and PDF downloads',
   'Regenerate any document, any time',
   'Yours to keep — no subscription, no lock-in',
 ]

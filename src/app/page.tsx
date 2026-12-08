@@ -58,7 +58,7 @@ const HOW_IT_WORKS = [
   {
     step: '03',
     title: 'Review, print, and download',
-    desc: 'Open each document in your browser, review it, edit anything you want to change, and save as PDF. Regenerate any time your business changes.',
+    desc: 'Open each document in your browser, review it, then download it as a Word file to edit, or save it as a PDF. Regenerate any time your business changes.',
   },
 ]
 
@@ -72,7 +72,7 @@ const PLANS = [
       'One Standard Operating Procedure',
       'One quote / proposal template',
       'Customised to your trade and state',
-      'Print-to-PDF download',
+      'Word and PDF downloads',
       'No credit card, no time limit',
     ],
     cta: 'Start free',
@@ -112,7 +112,7 @@ const FAQS = [
   },
   {
     q: 'Can I edit the documents?',
-    a: 'Yes — that\'s expected. Save as PDF and edit in any editor, or use the content as a starting point and rewrite sections to match exactly how your business operates. Quote templates use placeholders you fill in for each job.',
+    a: 'Yes — that\'s expected. Download any document as a Word file and change whatever you like, or use the content as a starting point and rewrite sections to match exactly how your business operates. Quote templates use placeholders you fill in for each job.',
   },
   {
     q: 'How is this different from a generic template site or Notion doc?',
@@ -230,12 +230,17 @@ export default function HomePage() {
           <p className="mt-4 text-xs text-muted">
             Two documents free, no credit card. Full set is a one-time $149.
           </p>
+          <p className="mt-3 text-sm">
+            <Link href="/samples/landscaping-quote-template" className="font-semibold text-brand underline">
+              See a full sample quote template
+            </Link>
+          </p>
         </div>
 
         {/* Trust bar */}
         <div className="relative border-t border-line bg-paper-dim/70 py-4">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 text-sm text-ink-2">
-            {['Any Australian trade', 'All states', '4 document types', 'Fully editable', '2 documents free'].map((t) => (
+            {['Any Australian trade', 'All states', '4 document types', 'Word and PDF downloads', '2 documents free'].map((t) => (
               <span key={t} className="inline-flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-brand" strokeWidth={2.5} />
                 {t}
@@ -361,11 +366,6 @@ export default function HomePage() {
                   plan.highlight ? 'border-2 border-ink' : 'border border-line'
                 }`}
               >
-                {plan.highlight && (
-                  <div className="absolute -top-3 left-6 bg-brand px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
-                    Most popular
-                  </div>
-                )}
                 <div className="text-xs font-semibold uppercase tracking-wide text-muted">
                   {plan.name}
                 </div>

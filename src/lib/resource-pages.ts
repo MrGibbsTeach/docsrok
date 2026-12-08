@@ -60,7 +60,7 @@ const STATES = [
   {
     state: 'VIC',
     stateLabel: 'Victoria',
-    regulator: 'the Victorian Building Authority',
+    regulator: 'the Building and Plumbing Commission',
     marketNote:
       "Melbourne's outer growth corridors keep new-build and renovation work steady, and a lot of that work goes to whichever business looks the most organised on paper.",
   },
@@ -89,7 +89,9 @@ export const RESOURCE_PAGES: ResourcePage[] = TRADES.flatMap((trade) =>
     regulator:
       s.state === 'WA' && trade.industryValue === 'plumbing_gasfitting'
         ? WA_PLUMBING_REGULATOR
-        : s.regulator,
+        : s.state === 'VIC' && trade.industryValue === 'electrical'
+          ? 'Energy Safe Victoria'
+          : s.regulator,
     painPoint: trade.painPoint,
     scenario: trade.scenario,
     marketNote: s.marketNote,
