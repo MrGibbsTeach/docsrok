@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { stripe, STRIPE_PRICES } from '@/lib/stripe/client'
 import { NextResponse } from 'next/server'
 import { track } from '@/lib/analytics/track'
@@ -38,7 +39,9 @@ export async function POST() {
       })
       customerId = customer.id
 
-      await supabase
+      // Users cannot write their own subscription row (that would let them
+      // mark themselves paid), so this needs the service role.
+      await createAdminClient()
         .from('subscriptions')
         .update({ stripe_customer_id: customerId })
         .eq('user_id', user.id)
