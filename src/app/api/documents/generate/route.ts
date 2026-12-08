@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import {
@@ -25,6 +26,9 @@ const CONCURRENCY = 8
 // A generation run holds a per-business lock for at most this long. Comfortably
 // above maxDuration, so a crashed run never blocks the user for good.
 const LOCK_TTL_MS = 6 * 60 * 1000
+// Free accounts keep two documents. This caps how many times they can be
+// regenerated (every attempt costs an API call): 2 originals plus 6 redos.
+const FREE_MAX_DOCUMENT_ROWS = 8
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -121,6 +125,12 @@ export async function POST(request: Request) {
     }
     userId = user.id
 
+    // Signed-in users have no database write access to documents or businesses:
+    // the paywall is only enforceable if every write goes through this route.
+    // The service-role client skips RLS, so each write below is scoped to this
+    // user explicitly.
+    const admin = createAdminClient()
+
     // Parse optional body — supports targeted single-doc generation
     // activityKey doubles as: SOP process key, quote job-type key, or policy type key,
     // depending on docType. subcontractor_pack has no sub-key.
@@ -153,7 +163,7 @@ export async function POST(request: Request) {
     // This UPDATE is a single atomic statement; a concurrent second request
     // blocks on the row lock, re-evaluates the WHERE, and matches nothing.
     const lockCutoff = new Date(Date.now() - LOCK_TTL_MS).toISOString()
-    const { data: claimed, error: lockError } = await supabase
+    const { data: claimed, error: lockError } = await admin
       .from('businesses')
       .update({ generation_started_at: new Date().toISOString() })
       .eq('id', business.id)
@@ -171,7 +181,7 @@ export async function POST(request: Request) {
       )
     }
     releaseLock = async () =>
-      supabase
+      admin
         .from('businesses')
         .update({ generation_started_at: null })
         .eq('id', business.id)
@@ -202,6 +212,17 @@ export async function POST(request: Request) {
         }
         const { data: existingDoc } = await existingDocQuery.maybeSingle()
 
+        const { count } = await supabase
+          .from('documents')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', user.id)
+        if (existingDoc && (count ?? 0) >= FREE_MAX_DOCUMENT_ROWS) {
+          return NextResponse.json(
+            { error: 'You have used the free regenerations. $149 one-time unlocks the full set.' },
+            { status: 402 }
+          )
+        }
+
         if (!existingDoc) {
           return NextResponse.json(
             { error: 'Upgrade to unlock this document — $149 one-time gets you the full set.' },
@@ -216,13 +237,6 @@ export async function POST(request: Request) {
         if (!activityKey) {
           return NextResponse.json({ error: 'activityKey (process type) required for sop' }, { status: 400 })
         }
-        await supabase
-          .from('documents')
-          .update({ is_current: false })
-          .eq('user_id', user.id)
-          .eq('type', 'sop')
-          .eq('activity_key', activityKey)
-
         task = {
           type: 'sop',
           title: `SOP — ${activityKey.replace(/_/g, ' ')} — ${business.name}`,
@@ -233,13 +247,6 @@ export async function POST(request: Request) {
         if (!activityKey) {
           return NextResponse.json({ error: 'activityKey (job type) required for quote_template' }, { status: 400 })
         }
-        await supabase
-          .from('documents')
-          .update({ is_current: false })
-          .eq('user_id', user.id)
-          .eq('type', 'quote_template')
-          .eq('activity_key', activityKey)
-
         task = {
           type: 'quote_template',
           title: `Quote Template — ${activityKey.replace(/_/g, ' ')} — ${business.name}`,
@@ -250,13 +257,6 @@ export async function POST(request: Request) {
         if (!activityKey) {
           return NextResponse.json({ error: 'activityKey (policy type) required for business_policy' }, { status: 400 })
         }
-        await supabase
-          .from('documents')
-          .update({ is_current: false })
-          .eq('user_id', user.id)
-          .eq('type', 'business_policy')
-          .eq('activity_key', activityKey)
-
         task = {
           type: 'business_policy',
           title: `${activityKey.replace(/_/g, ' ')} — ${business.name}`,
@@ -264,12 +264,6 @@ export async function POST(request: Request) {
           activityKey,
         }
       } else if (docType === 'subcontractor_pack') {
-        await supabase
-          .from('documents')
-          .update({ is_current: false })
-          .eq('user_id', user.id)
-          .eq('type', 'subcontractor_pack')
-
         task = {
           type: 'subcontractor_pack',
           title: `Subcontractor & New-Hire Welcome Pack — ${business.name}`,
@@ -281,7 +275,19 @@ export async function POST(request: Request) {
 
       const markdown = await callClaude(task.prompt)
 
-      const { error: insertError } = await supabase.from('documents').insert({
+      // Retire the old version only once the new text exists, so a failed
+      // generation never takes away the document the user already had.
+      let retire = admin
+        .from('documents')
+        .update({ is_current: false })
+        .eq('user_id', user.id)
+        .eq('type', task.type)
+        .eq('is_current', true)
+      if (task.activityKey) retire = retire.eq('activity_key', task.activityKey)
+      const { data: retired, error: retireError } = await retire.select('id')
+      if (retireError) throw new Error(`Could not replace document: ${retireError.message}`)
+
+      const { error: insertError } = await admin.from('documents').insert({
         business_id: business.id,
         user_id: user.id,
         type: task.type,
@@ -295,6 +301,12 @@ export async function POST(request: Request) {
       })
 
       if (insertError) {
+        if (retired?.length) {
+          await admin
+            .from('documents')
+            .update({ is_current: true })
+            .in('id', retired.map((d) => d.id))
+        }
         await track('generation_failed', user.id, { detail: insertError.message, stage })
         return NextResponse.json({ error: insertError.message }, { status: 500 })
       }
@@ -435,7 +447,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const { error: insertError } = await supabase.from('documents').insert(inserts)
+    const { error: insertError } = await admin.from('documents').insert(inserts)
 
     if (insertError) {
       console.error('Insert error:', insertError)
