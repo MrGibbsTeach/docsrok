@@ -239,3 +239,16 @@ export function paymentConfirmedEmail(params: {
     `),
   }
 }
+
+// ── Password reset (transactional, so no unsubscribe link) ────
+
+export function passwordResetEmail(params: { link: string }) {
+  return {
+    subject: 'Reset your Docs Rok password',
+    html: base(`
+      <p>Someone asked to reset the password for this Docs Rok account.</p>
+      <p><a class="cta" href="${params.link}">Choose a new password</a></p>
+      <p>The link works once and expires after a short time. If you didn't ask for it, ignore this email and your password stays the same.</p>
+    `),
+  }
+}

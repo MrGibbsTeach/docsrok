@@ -764,8 +764,8 @@ BUSINESS DETAILS:
 - Address: ${b.address ?? 'Not provided'}
 - Trade/service category: ${fmt(b.industry_type)}
 - Employees: ${b.employee_count_range}
-- Primary contact: ${whsPerson(b)}
-- State: ${b.state}
+- Primary contact: ${contactPerson(b)}
+- State: ${b.state}${stateNote(b)}
 - Services offered: ${b.work_activities.length > 0 ? b.work_activities.map(fmt).join(', ') : 'General trade services'}
 - Date: ${currentMonth()}
 
@@ -785,7 +785,7 @@ Generate a professional, usable SOP in markdown. Every section must be complete 
 | Process | ${processName} |
 | Date prepared | ${currentMonth()} |
 | Version | 1.0 |
-| Prepared by | ${whsPerson(b)} |
+| Prepared by | ${contactPerson(b)} |
 | Review date | ${nextYear()} |
 
 ---
@@ -794,7 +794,7 @@ Generate a professional, usable SOP in markdown. Every section must be complete 
 Why this SOP exists, what it covers, and what it deliberately does not cover. Specific to ${fmt(b.industry_type)} operations at ${b.name}.
 
 ### 2. Roles & Responsibilities
-Who is responsible for each stage of this process (owner/manager, office/admin, on-site crew, subcontractors as relevant) and what they are each accountable for. Reference ${whsPerson(b)} as the process owner unless a different role makes more sense for this process.
+Who is responsible for each stage of this process (owner/manager, office/admin, on-site crew, subcontractors as relevant) and what they are each accountable for. Reference ${contactPerson(b)} as the process owner unless a different role makes more sense for this process.
 
 ### 3. Step-by-Step Procedure
 A clear numbered sequence covering the entire process from trigger to completion. Each step should be specific and actionable enough that a new staff member could follow it without additional explanation. Include realistic detail for a ${fmt(b.industry_type)} business — reference the kind of jobs implied by these services: ${b.work_activities.length > 0 ? b.work_activities.map(fmt).join(', ') : 'general trade work'}.
@@ -825,8 +825,8 @@ BUSINESS DETAILS:
 - Address: ${b.address ?? 'Not provided'}
 - Trade/service category: ${fmt(b.industry_type)}
 - Employees: ${b.employee_count_range}
-- Primary contact: ${whsPerson(b)}
-- State: ${b.state}
+- Primary contact: ${contactPerson(b)}
+- State: ${b.state}${stateNote(b)}
 - Services offered: ${b.work_activities.length > 0 ? b.work_activities.map(fmt).join(', ') : 'General trade services'}
 - Date: ${currentMonth()}
 
@@ -842,7 +842,7 @@ Generate a professional, warm but clear Welcome Pack in markdown. Every section 
 | Prepared for | New subcontractors and team members |
 | Date | ${currentMonth()} |
 | Version | 1.0 |
-| Prepared by | ${whsPerson(b)} |
+| Prepared by | ${contactPerson(b)} |
 
 ---
 
@@ -866,15 +866,32 @@ A simple reference table.
 
 | Need | Contact |
 |------|---------|
-| Scheduling / job bookings | ${whsPerson(b)} |
-| Payment / invoicing queries | ${whsPerson(b)} |
-| Materials or equipment issues | ${whsPerson(b)} |
-| General questions | ${whsPerson(b)} |
+| Scheduling / job bookings | ${contactPerson(b)} |
+| Payment / invoicing queries | ${contactPerson(b)} |
+| Materials or equipment issues | ${contactPerson(b)} |
+| General questions | ${contactPerson(b)} |
 
 ---
-*Welcome to the team. This pack is a reference point — if anything is unclear, ask ${whsPerson(b)} directly.*
+*Welcome to the team. This pack is a reference point — if anything is unclear, ask ${contactPerson(b)} directly.*
 
 Write 900–1,200 words. Professional, welcoming Australian English. Do not use placeholder text — all content must be complete and usable. This is a content document, not a compliance or safety system.`
+}
+
+// Used by the business-operations prompts below. Same fields as whsPerson, but
+// never mentions WHS: these documents go to customers and subcontractors.
+function contactPerson(b: BusinessContext) {
+  if (b.whs_responsible_name) {
+    return b.whs_responsible_role
+      ? `${b.whs_responsible_name} (${b.whs_responsible_role})`
+      : b.whs_responsible_name
+  }
+  return 'the business owner'
+}
+
+// Regulator names the model is likely to have out of date.
+function stateNote(b: BusinessContext) {
+  if (b.state !== 'VIC') return ''
+  return '\n- Regulator names: the Victorian Building Authority (VBA) no longer exists. Builders and plumbers deal with the Building and Plumbing Commission; electricians are licensed by Energy Safe Victoria. Never refer to the VBA.'
 }
 
 // ── Quote / Proposal Template ─────────────────────────────────
@@ -890,8 +907,8 @@ BUSINESS DETAILS:
 - Address: ${b.address ?? 'Not provided'}
 - Trade/service category: ${fmt(b.industry_type)}
 - Employees: ${b.employee_count_range}
-- Primary contact: ${whsPerson(b)}
-- State: ${b.state}
+- Primary contact: ${contactPerson(b)}
+- State: ${b.state}${stateNote(b)}
 - Services offered: ${b.work_activities.length > 0 ? b.work_activities.map(fmt).join(', ') : 'General trade services'}
 - Date: ${currentMonth()}
 
@@ -949,7 +966,7 @@ A formal acceptance section where the customer confirms they accept the quote an
 | Deposit paid (if applicable) | [$Amount] |
 
 ---
-*This quote is valid for [30] days from the date above. All work will be carried out in accordance with the scope described. ${b.name} — ${whsPerson(b)}.*
+*This quote is valid for [30] days from the date above. All work will be carried out in accordance with the scope described. ${b.name} — ${contactPerson(b)}.*
 
 Write 700–1,000 words. Professional Australian English. Use placeholders in brackets for anything customer/job-specific — do not invent fictional customer details or a fabricated price. All structural and instructional content must be complete and usable, not vague.`
 }
@@ -983,8 +1000,8 @@ BUSINESS DETAILS:
 - Address: ${b.address ?? 'Not provided'}
 - Trade/service category: ${fmt(b.industry_type)}
 - Employees: ${b.employee_count_range}
-- Primary contact: ${whsPerson(b)}
-- State: ${b.state}
+- Primary contact: ${contactPerson(b)}
+- State: ${b.state}${stateNote(b)}
 - Services offered: ${b.work_activities.length > 0 ? b.work_activities.map(fmt).join(', ') : 'General trade services'}
 - Date: ${currentMonth()}
 
@@ -1003,7 +1020,7 @@ Generate a professional policy document in markdown. Every section must be compl
 | Version | 1.0 |
 | Date | ${currentMonth()} |
 | Review date | ${nextYear()} |
-| Document owner | ${whsPerson(b)} |
+| Document owner | ${contactPerson(b)} |
 
 ---
 
@@ -1020,7 +1037,7 @@ The core commitments and rules that make up this policy, written in clear plain 
 Step-by-step detail on how this policy is applied day to day — who does what, what timeframes apply, and what a customer or staff member should expect.
 
 ### 5. Responsibilities
-Who within ${b.name} is responsible for upholding and administering this policy (reference ${whsPerson(b)} as the default owner unless the policy type suggests a different role).
+Who within ${b.name} is responsible for upholding and administering this policy (reference ${contactPerson(b)} as the default owner unless the policy type suggests a different role).
 
 ### 6. Review
 How often this policy will be reviewed and what would trigger an earlier review (customer feedback, recurring disputes, change in business operations).

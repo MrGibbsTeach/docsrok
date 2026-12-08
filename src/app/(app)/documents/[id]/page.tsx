@@ -2,6 +2,7 @@ import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { markdownToHtml } from '@/lib/documents/markdown-to-html'
 import PrintButton from './PrintButton'
+import ViewTracker from './ViewTracker'
 
 export const dynamic = 'force-dynamic'
 
@@ -68,7 +69,17 @@ export default async function DocumentPage({
         >
           ← Back to dashboard
         </a>
-        <PrintButton />
+        <div className="flex items-center gap-3">
+          {/* Plain anchor: a file download, not a client-side navigation */}
+          <a
+            href={`/documents/${doc.id}/docx`}
+            className="inline-flex items-center text-sm font-semibold px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 transition-colors"
+          >
+            Download Word
+          </a>
+          <PrintButton docType={doc.type} />
+        </div>
+        <ViewTracker docType={doc.type} />
       </div>
 
       {/* Document */}

@@ -3,12 +3,13 @@ import { completeSignup } from '@/lib/auth/welcome'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { readAttribution } from '@/lib/analytics/attribution'
+import { safeNext } from '@/lib/auth/safe-next'
 
 // Handles the OAuth / magic link / email confirmation callback from Supabase
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/onboarding'
+  const next = safeNext(searchParams.get('next'))
 
   if (code) {
     const supabase = await createClient()
