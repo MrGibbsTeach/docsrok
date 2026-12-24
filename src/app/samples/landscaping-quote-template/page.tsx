@@ -31,7 +31,10 @@ export default function SamplePage() {
           and the services you list. Square brackets are the parts you fill in for each job.
         </p>
         <p className="mt-2 text-sm text-muted">
-          A template, not legal advice. Check the rules for deposits and contracts in your state
+          A template, not legal advice. Check the{' '}
+          <Link href="/resources/builder-deposit-limits" className="text-brand underline">
+            deposit limit in your state
+          </Link>{' '}
           before you use it.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
