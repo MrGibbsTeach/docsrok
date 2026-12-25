@@ -42,20 +42,24 @@ export default async function UpgradePage() {
   const groups = [
     {
       group: 'Process SOPs',
+      type: 'sop' as const,
       items: PROCESS_TYPES.filter((p) => missing('sop', p.key)).map((p) => p.label),
     },
     {
       group: 'Quote templates',
+      type: 'quote_template' as const,
       items: activities
         .filter((a) => missing('quote_template', a))
         .map((a) => cap(a.replace(/_/g, ' ') + ' quote template')),
     },
     {
       group: 'Business policies',
+      type: 'business_policy' as const,
       items: POLICY_TYPES.filter((p) => missing('business_policy', p.key)).map((p) => p.label),
     },
     {
       group: 'Subcontractor pack',
+      type: 'subcontractor_pack' as const,
       items: (docs ?? []).some((d) => d.type === 'subcontractor_pack')
         ? []
         : ['Subcontractor & new-hire welcome pack'],

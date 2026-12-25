@@ -42,15 +42,15 @@ export default function ExitSurvey() {
 
   if (sent) {
     return (
-      <p className="text-center text-sm text-gray-400 mt-10">
+      <p className="text-center text-sm text-muted mt-10">
         Thanks, that genuinely helps.
       </p>
     )
   }
 
   return (
-    <div className="mt-12 border-t border-gray-100 pt-8">
-      <p className="text-center text-sm text-gray-500 mb-4">
+    <div className="mt-12 border-t border-line pt-8">
+      <p className="text-center text-sm text-muted mb-4">
         Not buying today? Tell us why in one click.
       </p>
 
@@ -67,8 +67,8 @@ export default function ExitSurvey() {
             }}
             className={`text-sm px-3.5 py-2 rounded-lg border transition-colors ${
               picked === r.key
-                ? 'border-orange-500 bg-orange-50 text-orange-700'
-                : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                ? 'border-brand bg-brand-light text-brand-dark'
+                : 'border-line text-ink-2 hover:border-line'
             }`}
           >
             {r.label}
@@ -84,11 +84,11 @@ export default function ExitSurvey() {
             rows={2}
             maxLength={500}
             placeholder="Anything more? (optional)"
-            className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-orange-400"
+            className="w-full text-sm border border-line rounded-lg px-3 py-2 focus:outline-none focus:border-brand"
           />
           <button
             onClick={() => submit(picked, comment)}
-            className="self-center bg-gray-900 text-white text-sm font-semibold px-5 py-2 rounded-lg hover:bg-gray-800 transition-colors"
+            className="self-center bg-ink text-white text-sm font-semibold px-5 py-2 rounded-lg hover:bg-ink-2 transition-colors"
           >
             Send
           </button>

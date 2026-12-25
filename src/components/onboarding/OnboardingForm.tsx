@@ -36,7 +36,7 @@ function Step1Business({
   return (
     <div className="space-y-5">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-ink-2 mb-1">
           Business name <span className="text-red-500">*</span>
         </label>
         <input
@@ -44,36 +44,36 @@ function Step1Business({
           required
           value={data.businessName}
           onChange={(e) => onChange({ businessName: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
           placeholder="Smith Building & Construction"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-ink-2 mb-1">
           ABN{' '}
-          <span className="text-gray-400 font-normal">(optional — appears on document headers)</span>
+          <span className="text-muted font-normal">(optional — appears on document headers)</span>
         </label>
         <input
           type="text"
           value={data.abn}
           onChange={(e) => onChange({ abn: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
           placeholder="12 345 678 901"
           maxLength={14}
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-ink-2 mb-1">
           Business address{' '}
-          <span className="text-gray-400 font-normal">(optional)</span>
+          <span className="text-muted font-normal">(optional)</span>
         </label>
         <input
           type="text"
           value={data.address}
           onChange={(e) => onChange({ address: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
           placeholder="123 Main St, Brisbane QLD 4000"
         />
       </div>
@@ -91,10 +91,10 @@ function Step2StateIndustry({
   return (
     <div className="space-y-6">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-ink-2 mb-2">
           State <span className="text-red-500">*</span>
         </label>
-        <p className="text-xs text-gray-500 mb-3">
+        <p className="text-xs text-muted mb-3">
           Used to personalise your documents to your state.
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -105,26 +105,26 @@ function Step2StateIndustry({
               onClick={() => onChange({ state })}
               className={`p-3 rounded-lg border-2 text-left transition-colors ${
                 data.state === state
-                  ? 'border-orange-500 bg-orange-50'
-                  : 'border-gray-200 hover:border-gray-300 bg-white'
+                  ? 'border-brand bg-brand-light'
+                  : 'border-line hover:border-line bg-white'
               }`}
             >
-              <div className="font-semibold text-gray-900">{state}</div>
-              <div className="text-xs text-gray-500 mt-0.5">{STATE_LABELS[state]}</div>
+              <div className="font-semibold text-ink">{state}</div>
+              <div className="text-xs text-muted mt-0.5">{STATE_LABELS[state]}</div>
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-ink-2 mb-2">
           Trade / service type <span className="text-red-500">*</span>
         </label>
         <select
           required
           value={data.industryType}
           onChange={(e) => onChange({ industryType: e.target.value as IndustryType })}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-white"
+          className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent bg-white"
         >
           <option value="">Select your trade / service type…</option>
           {INDUSTRY_TYPES.map(({ value, label }) => (
@@ -148,7 +148,7 @@ function Step3SizeContact({
   return (
     <div className="space-y-6">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-ink-2 mb-2">
           Number of employees <span className="text-red-500">*</span>
         </label>
         <div className="space-y-2">
@@ -157,8 +157,8 @@ function Step3SizeContact({
               key={value}
               className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                 data.employeeRange === value
-                  ? 'border-orange-500 bg-orange-50'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-brand bg-brand-light'
+                  : 'border-line hover:border-line'
               }`}
             >
               <input
@@ -167,38 +167,38 @@ function Step3SizeContact({
                 value={value}
                 checked={data.employeeRange === value}
                 onChange={() => onChange({ employeeRange: value as EmployeeRange })}
-                className="text-orange-600 focus:ring-orange-500"
+                className="text-brand focus:ring-brand"
               />
-              <span className="text-sm font-medium text-gray-900">{label}</span>
+              <span className="text-sm font-medium text-ink">{label}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div className="space-y-4">
-        <h3 className="text-sm font-medium text-gray-700">
+        <h3 className="text-sm font-medium text-ink-2">
           Primary contact{' '}
-          <span className="text-gray-400 font-normal">(appears on your documents)</span>
+          <span className="text-muted font-normal">(appears on your documents)</span>
         </h3>
 
         <div>
-          <label className="block text-xs text-gray-600 mb-1">Full name</label>
+          <label className="block text-xs text-ink-2 mb-1">Full name</label>
           <input
             type="text"
             value={data.whsResponsibleName}
             onChange={(e) => onChange({ whsResponsibleName: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
             placeholder="Jane Smith"
           />
         </div>
 
         <div>
-          <label className="block text-xs text-gray-600 mb-1">Role / position</label>
+          <label className="block text-xs text-ink-2 mb-1">Role / position</label>
           <input
             type="text"
             value={data.whsResponsibleRole}
             onChange={(e) => onChange({ whsResponsibleRole: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
             placeholder="Owner / Director / Site Manager"
           />
         </div>
@@ -225,11 +225,11 @@ function Step4Activities({
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-ink-2">
           Select all services your business regularly offers. This helps us tailor your SOPs,
           quotes, and business documents to your work.
         </p>
-        <p className="text-xs text-gray-400 mt-1">Select at least one.</p>
+        <p className="text-xs text-muted mt-1">Select at least one.</p>
       </div>
 
       <div className="space-y-2">
@@ -240,24 +240,24 @@ function Step4Activities({
               key={key}
               className={`flex items-center gap-3 p-3.5 rounded-lg border cursor-pointer transition-colors ${
                 checked
-                  ? 'border-orange-500 bg-orange-50'
-                  : 'border-gray-200 hover:border-gray-300 bg-white'
+                  ? 'border-brand bg-brand-light'
+                  : 'border-line hover:border-line bg-white'
               }`}
             >
               <input
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggleActivity(key)}
-                className="rounded text-orange-600 focus:ring-orange-500"
+                className="rounded text-brand focus:ring-brand"
               />
-              <span className="text-sm text-gray-900">{label}</span>
+              <span className="text-sm text-ink">{label}</span>
             </label>
           )
         })}
       </div>
 
       {data.workActivities.length > 0 && (
-        <p className="text-xs text-orange-600 font-medium">
+        <p className="text-xs text-brand font-medium">
           {data.workActivities.length} service{data.workActivities.length === 1 ? '' : 's'} selected
         </p>
       )}
@@ -353,24 +353,24 @@ export default function OnboardingForm({ userId }: { userId: string }) {
       {/* Progress bar */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-gray-700">
+          <span className="text-sm font-medium text-ink-2">
             Step {step} of {TOTAL_STEPS} — {STEP_TITLES[step - 1]}
           </span>
-          <span className="text-sm text-gray-400">
+          <span className="text-sm text-muted">
             {Math.round((step / TOTAL_STEPS) * 100)}%
           </span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-1.5">
+        <div className="w-full bg-line rounded-full h-1.5">
           <div
-            className="bg-orange-500 h-1.5 rounded-full transition-all duration-300"
+            className="bg-brand h-1.5 rounded-full transition-all duration-300"
             style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
           />
         </div>
       </div>
 
       {/* Form card */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8">
-        <h2 className="text-xl font-semibold text-gray-900 mb-6">
+      <div className="bg-white rounded-xl border border-line shadow-sm p-8">
+        <h2 className="text-xl font-semibold text-ink mb-6">
           {STEP_TITLES[step - 1]}
         </h2>
 
@@ -391,7 +391,7 @@ export default function OnboardingForm({ userId }: { userId: string }) {
             <button
               type="button"
               onClick={handleBack}
-              className="flex-1 py-2.5 px-4 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+              className="flex-1 py-2.5 px-4 rounded-lg border border-line text-ink-2 font-medium hover:bg-paper-dim transition-colors"
             >
               Back
             </button>
@@ -402,7 +402,7 @@ export default function OnboardingForm({ userId }: { userId: string }) {
               type="button"
               onClick={handleNext}
               disabled={!isStepValid()}
-              className="flex-1 bg-orange-600 text-white py-2.5 px-4 rounded-lg font-semibold hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 bg-brand text-white py-2.5 px-4 rounded-lg font-semibold hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Continue
             </button>
@@ -411,7 +411,7 @@ export default function OnboardingForm({ userId }: { userId: string }) {
               type="button"
               onClick={handleSubmit}
               disabled={!isStepValid() || submitting}
-              className="flex-1 bg-orange-600 text-white py-2.5 px-4 rounded-lg font-semibold hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 bg-brand text-white py-2.5 px-4 rounded-lg font-semibold hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               {submitting ? 'Saving…' : 'Generate my documents →'}
             </button>

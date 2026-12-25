@@ -74,7 +74,7 @@ export default function GenerateDocButton({
   }
 
   if (status === 'loading') {
-    return <span className="text-xs text-gray-400 italic">Generating…</span>
+    return <span className="text-xs text-muted italic">Generating…</span>
   }
 
   if (status === 'error') {
@@ -84,7 +84,7 @@ export default function GenerateDocButton({
           onClick={handleGenerate}
           className={
             variant === 'retry'
-              ? 'bg-orange-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-orange-700 transition-colors'
+              ? 'bg-brand text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-brand-dark transition-colors'
               : 'text-xs text-red-600 underline'
           }
         >
@@ -101,7 +101,7 @@ export default function GenerateDocButton({
     return (
       <button
         onClick={handleGenerate}
-        className="bg-orange-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-orange-700 transition-colors"
+        className="bg-brand text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-brand-dark transition-colors"
       >
         Try generating again
       </button>
@@ -112,7 +112,7 @@ export default function GenerateDocButton({
     return (
       <button
         onClick={handleGenerate}
-        className="shrink-0 bg-orange-600 text-white text-sm font-semibold px-4 py-1.5 rounded-lg hover:bg-orange-700 transition-colors whitespace-nowrap"
+        className="shrink-0 bg-brand text-white text-sm font-semibold px-4 py-1.5 rounded-lg hover:bg-brand-dark transition-colors whitespace-nowrap"
       >
         Generate remaining documents →
       </button>
@@ -123,7 +123,7 @@ export default function GenerateDocButton({
     return (
       <button
         onClick={handleGenerate}
-        className="text-xs text-gray-400 hover:text-gray-600 underline transition-colors"
+        className="text-xs text-muted hover:text-ink-2 underline transition-colors"
         title={`Regenerate ${label}`}
       >
         Regenerate
@@ -134,7 +134,7 @@ export default function GenerateDocButton({
   return (
     <button
       onClick={handleGenerate}
-      className="shrink-0 text-sm border border-orange-300 text-orange-700 px-4 py-1.5 rounded-md hover:bg-orange-50 transition-colors font-medium"
+      className="shrink-0 text-sm border border-brand/40 text-brand-dark px-4 py-1.5 rounded-md hover:bg-brand-light transition-colors font-medium"
     >
       + Generate
     </button>

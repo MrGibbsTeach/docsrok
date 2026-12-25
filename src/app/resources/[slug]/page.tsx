@@ -47,7 +47,8 @@ export default async function ResourcePage({
   if (!page) notFound()
 
   const isBuilder = page.tradeSearchTerm === 'builder'
-  const depositRule = isBuilder ? getDepositRule(page.state) : undefined
+  const isLandscaper = page.tradeSearchTerm === 'landscaper'
+  const depositRule = isBuilder || isLandscaper ? getDepositRule(page.state) : undefined
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -112,7 +113,19 @@ export default async function ResourcePage({
       <div className="border-b border-line bg-paper-dim/70 px-4 py-6 sm:px-6">
         <div className="mx-auto max-w-3xl text-sm text-ink-2">
           <p>
-            Businesses in {page.stateLabel} register their trade licence with {page.regulator}.
+            {page.licenceNote ?? (
+              <>
+                Businesses in {page.stateLabel} register their trade licence with {page.regulator}.
+              </>
+            )}{' '}
+            {page.licenceSource && (
+              <>
+                <a href={page.licenceSource.url} rel="noopener" className="text-brand underline">
+                  {page.licenceSource.label}
+                </a>
+                .{' '}
+              </>
+            )}
             Docs Rok doesn&apos;t touch licensing or compliance paperwork, it generates the
             day-to-day business documents most {page.tradeSearchTerm}s never get around to
             writing. {page.marketNote}
@@ -128,6 +141,26 @@ export default async function ResourcePage({
             </h2>
             <p className="mt-3 text-lg font-semibold text-ink">{depositRule.cap}</p>
             <p className="mt-1 text-ink-2">{depositRule.detail}</p>
+            {isLandscaper && page.state === 'WA' && (
+              <p className="mt-3 text-ink-2">
+                This catches people out. In September 2026 the regulator reported prosecuting a
+                landscaper who took a $5,000 deposit on a $12,500 quote. The limit on that job was
+                $812.50.
+              </p>
+            )}
+            {isLandscaper && page.state === 'QLD' && (
+              <p className="mt-3 text-ink-2">
+                The QBCC lists landscaping and paving as associated work in its{' '}
+                <a
+                  href="https://qbcc.qld.gov.au/resources/glossary"
+                  rel="noopener"
+                  className="text-brand underline"
+                >
+                  definition of domestic building work
+                </a>
+                . If you are not sure a garden job is covered, ask them before you set the deposit.
+              </p>
+            )}
             <p className="mt-3 text-ink-2">
               <span className="font-semibold">Written contract:</span> {depositRule.writtenContract}
             </p>

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
@@ -26,17 +27,22 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-paper">
       {/* Top nav */}
-      <header className="bg-white border-b border-gray-200">
+      <header className="bg-white border-b border-line">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
-          <span className="text-lg font-bold text-orange-600">Docs Rok</span>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-500">{user.email}</span>
-            <form action="/auth/signout" method="post">
+          <Link href="/dashboard" className="flex shrink-0 items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-ink font-display text-sm font-bold text-paper">
+              DR
+            </span>
+            <span className="font-display text-lg font-bold tracking-tight text-ink">Docs Rok</span>
+          </Link>
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="hidden truncate text-sm text-muted sm:inline">{user.email}</span>
+            <form action="/auth/signout" method="post" className="shrink-0">
               <button
                 type="submit"
-                className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+                className="text-sm text-ink-2 hover:text-ink transition-colors"
               >
                 Sign out
               </button>

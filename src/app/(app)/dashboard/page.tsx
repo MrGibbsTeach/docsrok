@@ -7,7 +7,7 @@ import PurchaseProgress from '@/components/documents/PurchaseProgress'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'My Documents — Docs Rok',
+  title: 'My documents',
 }
 
 export default async function DashboardPage({
@@ -95,7 +95,7 @@ export default async function DashboardPage({
       )}
 
       {params.billing === 'unavailable' && (
-        <div className="bg-gray-50 border border-gray-200 text-gray-700 text-sm px-4 py-3 rounded-lg">
+        <div className="bg-paper-dim border border-line text-ink-2 text-sm px-4 py-3 rounded-lg">
           We couldn&apos;t open your payment details. Email{' '}
           <a href="mailto:support@docsrok.com" className="underline">support@docsrok.com</a> and
           we&apos;ll send you a receipt.
@@ -104,7 +104,7 @@ export default async function DashboardPage({
 
       {/* Past due banner */}
       {isPastDue && (
-        <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
+        <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <p className="text-sm text-red-800 font-medium">
             ⚠ Your last payment failed. Please update your payment method to continue.
           </p>
@@ -118,13 +118,13 @@ export default async function DashboardPage({
 
       {/* Free plan banner — permanent, not a countdown */}
       {!isPaid && !params.success && (
-        <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
-          <p className="text-sm text-amber-800">
+        <div className="bg-brand-light border border-brand/25 rounded-lg px-4 py-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <p className="text-sm text-ink-2">
             You&apos;re on the <span className="font-semibold">Free plan</span> — 2 documents included.
           </p>
           <a
             href="/upgrade"
-            className="shrink-0 bg-amber-700 text-white text-sm font-semibold px-4 py-1.5 rounded-lg hover:bg-amber-800 transition-colors"
+            className="shrink-0 bg-brand text-white text-sm font-semibold px-4 py-1.5 rounded-lg hover:bg-brand-dark transition-colors"
           >
             Unlock all documents — $149 →
           </a>
@@ -133,8 +133,8 @@ export default async function DashboardPage({
 
       {/* Paid but the full set hasn't been generated yet */}
       {moreToUnlock && !params.success && (
-        <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
-          <p className="text-sm text-orange-800">
+        <div className="bg-brand-light border border-brand/25 rounded-lg px-4 py-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <p className="text-sm text-ink-2">
             You&apos;re on <span className="font-semibold">Full Access</span> — {documents.length} of {totalPossibleDocs} documents generated so far.
           </p>
           <GenerateDocButton label="the rest of your documents" variant="unlock" />
@@ -142,8 +142,8 @@ export default async function DashboardPage({
       )}
 
       {freeIncomplete && !params.success && (
-        <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
-          <p className="text-sm text-orange-800">One of your two free documents didn&apos;t finish.</p>
+        <div className="bg-brand-light border border-brand/25 rounded-lg px-4 py-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <p className="text-sm text-ink-2">One of your two free documents didn&apos;t finish.</p>
           <GenerateDocButton label="your other free document" variant="unlock" />
         </div>
       )}
@@ -151,8 +151,8 @@ export default async function DashboardPage({
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{business.name}</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="font-display text-2xl font-bold text-ink">{business.name}</h1>
+          <p className="text-sm text-muted mt-1">
             {business.state} · {business.industry_type.replace(/_/g, ' ')}
           </p>
         </div>
@@ -161,7 +161,7 @@ export default async function DashboardPage({
           <form action="/api/stripe/portal" method="post">
             <button
               type="submit"
-              className="text-xs text-gray-400 hover:text-gray-600 underline transition-colors"
+              className="text-xs text-muted hover:text-ink-2 underline transition-colors"
             >
               Payment details
             </button>
@@ -171,23 +171,23 @@ export default async function DashboardPage({
 
       {/* Documents */}
       <div>
-        <h2 className="text-base font-semibold text-gray-900 mb-4">Your documents</h2>
+        <h2 className="font-display text-base font-semibold text-ink mb-4">Your documents</h2>
 
         {documents && documents.length > 0 ? (
           <div className="grid gap-3">
             {documents.map((doc) => (
               <div
                 key={doc.id}
-                className="bg-white border border-gray-200 rounded-lg p-4 flex items-center justify-between gap-4"
+                className="bg-white border border-line rounded-lg p-4 flex items-center justify-between gap-4"
               >
                 <div className="min-w-0">
-                  <div className="font-medium text-gray-900 text-sm">
+                  <div className="font-medium text-ink text-sm">
                     {DOCUMENT_LABELS[doc.type as DocumentType]}
                     {doc.activity_key && (
-                      <span className="font-normal text-gray-500"> — {doc.activity_key.replace(/_/g, ' ')}</span>
+                      <span className="font-normal text-muted"> — {doc.activity_key.replace(/_/g, ' ')}</span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-400 mt-1 flex items-center gap-3">
+                  <div className="text-xs text-muted mt-1 flex items-center gap-3">
                     <span>Generated {new Date(doc.created_at).toLocaleDateString('en-AU')}</span>
                     <GenerateDocButton
                       activityKey={doc.activity_key ?? undefined}
@@ -200,7 +200,7 @@ export default async function DashboardPage({
 
                 <a
                   href={`/documents/${doc.id}`}
-                  className="shrink-0 text-sm bg-orange-600 text-white px-4 py-1.5 rounded-md hover:bg-orange-700 transition-colors font-medium"
+                  className="shrink-0 text-sm bg-brand text-white px-4 py-1.5 rounded-md hover:bg-brand-dark transition-colors font-medium"
                 >
                   View &amp; Download
                 </a>
@@ -210,21 +210,21 @@ export default async function DashboardPage({
         ) : generationFailed ? (
           <div className="bg-white border border-red-200 rounded-xl p-12 text-center">
             <div className="text-4xl mb-4">⚠️</div>
-            <h3 className="text-base font-semibold text-gray-900 mb-2">
+            <h3 className="text-base font-semibold text-ink mb-2">
               We couldn&apos;t generate your documents
             </h3>
-            <p className="text-sm text-gray-600 mb-2 max-w-md mx-auto">
+            <p className="text-sm text-ink-2 mb-2 max-w-md mx-auto">
               Something went wrong on our side while building your SOPs, subcontractor pack,
               quote templates and policies. Your account and your answers are safe — nothing
               needs to be re-entered.
             </p>
-            <p className="text-sm text-gray-500 mb-6">
+            <p className="text-sm text-muted mb-6">
               Press the button below to try again. It takes about a minute.
             </p>
             <div className="flex items-center justify-center gap-3">
               <GenerateDocButton label="your documents" variant="retry" />
             </div>
-            <p className="text-xs text-gray-400 mt-4">
+            <p className="text-xs text-muted mt-4">
               Still failing? Email{' '}
               <a href="mailto:support@docsrok.com" className="underline">
                 support@docsrok.com
@@ -233,12 +233,12 @@ export default async function DashboardPage({
             </p>
           </div>
         ) : (
-          <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
+          <div className="bg-white border border-line rounded-xl p-12 text-center">
             <div className="text-4xl mb-4">⚙️</div>
-            <h3 className="text-base font-semibold text-gray-900 mb-2">
+            <h3 className="text-base font-semibold text-ink mb-2">
               Generating your documents…
             </h3>
-            <p className="text-sm text-gray-500 mb-6">
+            <p className="text-sm text-muted mb-6">
               Your SOPs, subcontractor pack, quote templates, and business policies are being
               generated by AI. This usually takes 30–60 seconds.
             </p>
@@ -248,12 +248,12 @@ export default async function DashboardPage({
             <div className="flex items-center justify-center gap-3">
               <a
                 href="/dashboard"
-                className="inline-block bg-orange-600 text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-orange-700 transition-colors"
+                className="inline-block bg-brand text-white text-sm font-semibold px-5 py-2.5 rounded-lg hover:bg-brand-dark transition-colors"
               >
                 Refresh to check
               </a>
             </div>
-            <p className="text-xs text-gray-400 mt-3">
+            <p className="text-xs text-muted mt-3">
               Taking longer than a minute? Refresh once more — if it still hasn&apos;t appeared
               we&apos;ll show you a retry button.
             </p>
@@ -264,8 +264,8 @@ export default async function DashboardPage({
       {/* SOP library — 8 core business processes */}
       {documents && documents.length > 0 && (
         <div>
-          <h2 className="text-base font-semibold text-gray-900 mb-1">SOP library</h2>
-          <p className="text-xs text-gray-500 mb-4">
+          <h2 className="font-display text-base font-semibold text-ink mb-1">SOP library</h2>
+          <p className="text-xs text-muted mb-4">
             Generate a Standard Operating Procedure for any core business process.
           </p>
           <div className="grid gap-2">
@@ -276,12 +276,12 @@ export default async function DashboardPage({
               return (
                 <div
                   key={process.key}
-                  className="bg-white border border-gray-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4"
+                  className="bg-white border border-line rounded-lg px-4 py-3 flex items-center justify-between gap-4"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm text-gray-800">{process.label}</div>
+                    <div className="text-sm text-ink">{process.label}</div>
                     {existingDoc && (
-                      <div className="text-xs text-gray-400 mt-0.5">
+                      <div className="text-xs text-muted mt-0.5">
                         Generated {new Date(existingDoc.created_at).toLocaleDateString('en-AU')}
                       </div>
                     )}
@@ -296,7 +296,7 @@ export default async function DashboardPage({
                       />
                       <a
                         href={`/documents/${existingDoc.id}`}
-                        className="text-sm bg-orange-600 text-white px-4 py-1.5 rounded-md hover:bg-orange-700 transition-colors font-medium"
+                        className="text-sm bg-brand text-white px-4 py-1.5 rounded-md hover:bg-brand-dark transition-colors font-medium"
                       >
                         View
                       </a>
@@ -309,7 +309,7 @@ export default async function DashboardPage({
                       variant="add"
                     />
                   ) : (
-                    <span className="shrink-0 text-xs text-gray-400" title="Unlock all documents for $149">
+                    <span className="shrink-0 text-xs text-muted" title="Unlock all documents for $149">
                       🔒 Unlock to generate
                     </span>
                   )}
@@ -323,8 +323,8 @@ export default async function DashboardPage({
       {/* Quote template library — one per service the business offers */}
       {documents && documents.length > 0 && (
         <div>
-          <h2 className="text-base font-semibold text-gray-900 mb-1">Quote template library</h2>
-          <p className="text-xs text-gray-500 mb-4">
+          <h2 className="font-display text-base font-semibold text-ink mb-1">Quote template library</h2>
+          <p className="text-xs text-muted mb-4">
             Generate a reusable quote/proposal template for any service you offer.
           </p>
           <div className="grid gap-2">
@@ -336,12 +336,12 @@ export default async function DashboardPage({
               return (
                 <div
                   key={jobKey}
-                  className="bg-white border border-gray-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4"
+                  className="bg-white border border-line rounded-lg px-4 py-3 flex items-center justify-between gap-4"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm text-gray-800 capitalize">{label}</div>
+                    <div className="text-sm text-ink capitalize">{label}</div>
                     {existingDoc && (
-                      <div className="text-xs text-gray-400 mt-0.5">
+                      <div className="text-xs text-muted mt-0.5">
                         Generated {new Date(existingDoc.created_at).toLocaleDateString('en-AU')}
                       </div>
                     )}
@@ -356,7 +356,7 @@ export default async function DashboardPage({
                       />
                       <a
                         href={`/documents/${existingDoc.id}`}
-                        className="text-sm bg-orange-600 text-white px-4 py-1.5 rounded-md hover:bg-orange-700 transition-colors font-medium"
+                        className="text-sm bg-brand text-white px-4 py-1.5 rounded-md hover:bg-brand-dark transition-colors font-medium"
                       >
                         View
                       </a>
@@ -369,7 +369,7 @@ export default async function DashboardPage({
                       variant="add"
                     />
                   ) : (
-                    <span className="shrink-0 text-xs text-gray-400" title="Unlock all documents for $149">
+                    <span className="shrink-0 text-xs text-muted" title="Unlock all documents for $149">
                       🔒 Unlock to generate
                     </span>
                   )}
@@ -383,8 +383,8 @@ export default async function DashboardPage({
       {/* Business policy library — 5 standard policies */}
       {documents && documents.length > 0 && (
         <div>
-          <h2 className="text-base font-semibold text-gray-900 mb-1">Business policy library</h2>
-          <p className="text-xs text-gray-500 mb-4">
+          <h2 className="font-display text-base font-semibold text-ink mb-1">Business policy library</h2>
+          <p className="text-xs text-muted mb-4">
             Generate any standard business policy document.
           </p>
           <div className="grid gap-2">
@@ -395,12 +395,12 @@ export default async function DashboardPage({
               return (
                 <div
                   key={policy.key}
-                  className="bg-white border border-gray-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4"
+                  className="bg-white border border-line rounded-lg px-4 py-3 flex items-center justify-between gap-4"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm text-gray-800">{policy.label}</div>
+                    <div className="text-sm text-ink">{policy.label}</div>
                     {existingDoc && (
-                      <div className="text-xs text-gray-400 mt-0.5">
+                      <div className="text-xs text-muted mt-0.5">
                         Generated {new Date(existingDoc.created_at).toLocaleDateString('en-AU')}
                       </div>
                     )}
@@ -415,7 +415,7 @@ export default async function DashboardPage({
                       />
                       <a
                         href={`/documents/${existingDoc.id}`}
-                        className="text-sm bg-orange-600 text-white px-4 py-1.5 rounded-md hover:bg-orange-700 transition-colors font-medium"
+                        className="text-sm bg-brand text-white px-4 py-1.5 rounded-md hover:bg-brand-dark transition-colors font-medium"
                       >
                         View
                       </a>
@@ -428,7 +428,7 @@ export default async function DashboardPage({
                       variant="add"
                     />
                   ) : (
-                    <span className="shrink-0 text-xs text-gray-400" title="Unlock all documents for $149">
+                    <span className="shrink-0 text-xs text-muted" title="Unlock all documents for $149">
                       🔒 Unlock to generate
                     </span>
                   )}

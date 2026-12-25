@@ -46,10 +46,10 @@ export default async function DocumentPage({
       `}</style>
 
       {/* Toolbar — hidden on print */}
-      <div className="no-print flex items-center justify-between mb-6">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 mb-6">
         <a
           href="/dashboard"
-          className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1"
+          className="text-sm text-muted hover:text-ink-2 flex items-center gap-1"
         >
           ← Back to dashboard
         </a>
@@ -57,7 +57,7 @@ export default async function DocumentPage({
           {/* Plain anchor: a file download, not a client-side navigation */}
           <a
             href={`/documents/${doc.id}/docx`}
-            className="inline-flex items-center text-sm font-semibold px-5 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 transition-colors"
+            className="inline-flex items-center text-sm font-semibold px-5 py-2.5 rounded-lg border border-line bg-white text-ink hover:bg-paper-dim transition-colors"
           >
             Download Word
           </a>
@@ -67,25 +67,25 @@ export default async function DocumentPage({
       </div>
 
       {/* Document */}
-      <div className="doc-body bg-white rounded-xl border border-gray-200 shadow-sm p-10 max-w-4xl mx-auto">
+      <div className="doc-body bg-white rounded-xl border border-line shadow-sm p-5 sm:p-10 max-w-4xl mx-auto">
         {/* Meta header — only visible on screen */}
-        <div className="no-print mb-6 pb-6 border-b border-gray-100 flex items-start justify-between gap-4">
+        <div className="no-print mb-6 pb-6 border-b border-line flex items-start justify-between gap-4">
           <div>
-            <span className="text-xs font-medium text-orange-600 uppercase tracking-wider">
+            <span className="text-xs font-medium text-brand uppercase tracking-wider">
               {doc.type.replace(/_/g, ' ')}
             </span>
             {doc.regulatory_citation && (
-              <p className="text-xs text-gray-400 mt-1">{doc.regulatory_citation}</p>
+              <p className="text-xs text-muted mt-1">{doc.regulatory_citation}</p>
             )}
           </div>
-          <span className="text-xs text-gray-400 whitespace-nowrap">
+          <span className="text-xs text-muted whitespace-nowrap">
             Generated {new Date(doc.created_at).toLocaleDateString('en-AU')}
           </span>
         </div>
 
         {/* Rendered document */}
         <div
-          className="doc-content text-gray-800 text-sm leading-relaxed"
+          className="doc-content overflow-x-auto print:overflow-visible text-ink text-sm leading-relaxed"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       </div>

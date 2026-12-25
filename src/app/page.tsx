@@ -398,7 +398,7 @@ export default function HomePage() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-muted">
-            Price in AUD, ex-GST. One payment, not a subscription.
+            $149 AUD is the total you pay at checkout. One payment, not a subscription.
           </p>
         </div>
       </section>
