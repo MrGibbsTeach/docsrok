@@ -19,6 +19,24 @@ const TRADE_TITLES: Record<string, string> = {
   builder: 'Builders',
 }
 
+const FREE_RESOURCES = [
+  {
+    href: '/resources/builder-quote-template',
+    title: 'Builder quote template',
+    text: 'Word download with scope, allowances, exclusions and payment schedule',
+  },
+  {
+    href: '/resources/builder-deposit-limits',
+    title: 'Builder deposit limits',
+    text: 'What the rules say in each state, with a calculator',
+  },
+  {
+    href: '/samples/landscaping-quote-template',
+    title: 'Landscaping quote sample',
+    text: 'What Docs Rok produced for a WA landscaper',
+  },
+]
+
 export default function ResourcesIndexPage() {
   return (
     <div className="min-h-screen bg-paper">
@@ -38,6 +56,23 @@ export default function ResourcesIndexPage() {
 
       <section className="px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-4xl space-y-14">
+          <div>
+            <h2 className="border-l-2 border-brand pl-3 font-display text-xl font-bold text-ink">
+              Free, no signup
+            </h2>
+            <div className="mt-5 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+              {FREE_RESOURCES.map((r) => (
+                <Link
+                  key={r.href}
+                  href={r.href}
+                  className="bg-paper p-5 transition-colors hover:bg-brand-light"
+                >
+                  <div className="font-display font-bold text-ink">{r.title}</div>
+                  <div className="mt-1 text-sm text-muted">{r.text}</div>
+                </Link>
+              ))}
+            </div>
+          </div>
           {TRADE_ORDER.map((trade) => {
             const pages = RESOURCE_PAGES.filter((p) => p.tradeSearchTerm === trade)
             return (

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { RESOURCE_PAGES, getResourcePage } from '@/lib/resource-pages'
+import { getDepositRule, RULES_CHECKED } from '@/lib/deposit-rules'
 import { DOCUMENT_TYPES } from '@/lib/document-types'
 import { SiteNav } from '@/components/SiteNav'
 import { SiteFooter } from '@/components/SiteFooter'
@@ -44,6 +45,9 @@ export default async function ResourcePage({
   const { slug } = await params
   const page = getResourcePage(slug)
   if (!page) notFound()
+
+  const isBuilder = page.tradeSearchTerm === 'builder'
+  const depositRule = isBuilder ? getDepositRule(page.state) : undefined
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -94,8 +98,11 @@ export default async function ResourcePage({
             Two documents free, no credit card. Full set is a one-time $149, no subscription.
           </p>
           <p className="mt-3 text-sm">
-            <Link href="/samples/landscaping-quote-template" className="font-semibold text-brand underline">
-              See a full sample quote template
+            <Link
+              href={isBuilder ? '/resources/builder-quote-template' : '/samples/landscaping-quote-template'}
+              className="font-semibold text-brand underline"
+            >
+              {isBuilder ? 'Download a free builder quote template' : 'See a full sample quote template'}
             </Link>
           </p>
         </div>
@@ -112,6 +119,30 @@ export default async function ResourcePage({
           </p>
         </div>
       </div>
+
+      {depositRule && (
+        <section className="border-b border-line px-4 py-12 sm:px-6">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
+              Deposit limit in {page.stateLabel}
+            </h2>
+            <p className="mt-3 text-lg font-semibold text-ink">{depositRule.cap}</p>
+            <p className="mt-1 text-ink-2">{depositRule.detail}</p>
+            <p className="mt-3 text-ink-2">
+              <span className="font-semibold">Written contract:</span> {depositRule.writtenContract}
+            </p>
+            <p className="mt-4 text-sm text-muted">
+              Checked {RULES_CHECKED}.{' '}
+              <Link
+                href={`/resources/builder-deposit-limits#${page.state.toLowerCase()}`}
+                className="text-brand underline"
+              >
+                Sources, calculator and other states
+              </Link>
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* What's included */}
       <section className="px-4 py-16 sm:px-6">
