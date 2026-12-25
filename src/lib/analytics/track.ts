@@ -15,6 +15,7 @@ export type AnalyticsEvent =
   | 'paywall_viewed'
   | 'checkout_started'
   | 'purchase_completed'
+  | 'purchase_refunded'
   | 'exit_survey'
   | 'document_viewed'
   | 'document_printed'

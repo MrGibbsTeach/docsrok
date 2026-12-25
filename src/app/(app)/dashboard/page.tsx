@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { DOCUMENT_LABELS, PROCESS_TYPES, POLICY_TYPES, type DocumentType } from '@/lib/types'
 import GenerateDocButton from '@/components/documents/GenerateDocButton'
+import PurchaseProgress from '@/components/documents/PurchaseProgress'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +13,7 @@ export const metadata = {
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ success?: string }>
+  searchParams: Promise<{ success?: string; billing?: string }>
 }) {
   const params = await searchParams
   const supabase = await createClient()
@@ -57,6 +58,8 @@ export default async function DashboardPage({
 
   // PIVOT (7 Sept 2026): permanent free tier (2 documents), not a timed trial.
   // status='active' means the $149 one-time bundle has been purchased.
+  // Server component: rendered once per request, so reading the clock is safe.
+  // eslint-disable-next-line react-hooks/purity
   const now = Date.now()
   const isActive = subscription?.status === 'active'
   const isPaid = isActive
@@ -64,7 +67,7 @@ export default async function DashboardPage({
 
   const totalPossibleDocs =
     PROCESS_TYPES.length + 1 /* subcontractor pack */ +
-    (business.work_activities as string[]).length +
+    Math.max((business.work_activities as string[]).length, 1) +
     POLICY_TYPES.length
   const moreToUnlock = isPaid && documents.length > 0 && documents.length < totalPossibleDocs
 
@@ -80,13 +83,22 @@ export default async function DashboardPage({
     businessCreatedAt !== null ? (now - businessCreatedAt) / 60_000 : 0
   const generationFailed = documents.length === 0 && minutesSinceOnboarding > 3
 
+  // One of the two free documents failed. Give it time to arrive first.
+  const freeIncomplete = !isPaid && documents.length === 1 && minutesSinceOnboarding > 3
+
   return (
     <div className="space-y-6">
 
-      {/* Payment success banner */}
+      {/* Back from Stripe: confirms the payment, then writes the full set */}
       {params.success && (
-        <div className="bg-green-50 border border-green-200 text-green-800 text-sm px-4 py-3 rounded-lg">
-          ✓ Payment confirmed — your full document set is unlocked.
+        <PurchaseProgress isPaid={isPaid} done={documents.length} total={totalPossibleDocs} />
+      )}
+
+      {params.billing === 'unavailable' && (
+        <div className="bg-gray-50 border border-gray-200 text-gray-700 text-sm px-4 py-3 rounded-lg">
+          We couldn&apos;t open your payment details. Email{' '}
+          <a href="mailto:support@docsrok.com" className="underline">support@docsrok.com</a> and
+          we&apos;ll send you a receipt.
         </div>
       )}
 
@@ -96,17 +108,16 @@ export default async function DashboardPage({
           <p className="text-sm text-red-800 font-medium">
             ⚠ Your last payment failed. Please update your payment method to continue.
           </p>
-          <a
-            href="/api/stripe/portal"
-            className="shrink-0 text-sm font-semibold text-red-700 underline"
-          >
-            Fix payment →
-          </a>
+          <form action="/api/stripe/portal" method="post">
+            <button type="submit" className="shrink-0 text-sm font-semibold text-red-700 underline">
+              Fix payment →
+            </button>
+          </form>
         </div>
       )}
 
       {/* Free plan banner — permanent, not a countdown */}
-      {!isPaid && (
+      {!isPaid && !params.success && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
           <p className="text-sm text-amber-800">
             You&apos;re on the <span className="font-semibold">Free plan</span> — 2 documents included.
@@ -121,12 +132,19 @@ export default async function DashboardPage({
       )}
 
       {/* Paid but the full set hasn't been generated yet */}
-      {moreToUnlock && (
+      {moreToUnlock && !params.success && (
         <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
           <p className="text-sm text-orange-800">
             You&apos;re on <span className="font-semibold">Full Access</span> — {documents.length} of {totalPossibleDocs} documents generated so far.
           </p>
           <GenerateDocButton label="the rest of your documents" variant="unlock" />
+        </div>
+      )}
+
+      {freeIncomplete && !params.success && (
+        <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-3 flex items-center justify-between gap-4">
+          <p className="text-sm text-orange-800">One of your two free documents didn&apos;t finish.</p>
+          <GenerateDocButton label="your other free document" variant="unlock" />
         </div>
       )}
 
@@ -145,7 +163,7 @@ export default async function DashboardPage({
               type="submit"
               className="text-xs text-gray-400 hover:text-gray-600 underline transition-colors"
             >
-              Manage billing
+              Payment details
             </button>
           </form>
         )}

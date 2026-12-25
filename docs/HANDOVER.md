@@ -2,6 +2,13 @@
 
 Last updated: 18 Oct 2026. Master at `4b936a0`. No business figures, customer data or secrets belong in this file.
 
+## Generation and payments (25 Dec 2026)
+- **Model:** set only in `src/lib/documents/claude.ts`. `claude-opus-4-5` retires 22 Jan 2027, so this moved to `claude-opus-5-6` with `claude-opus-5-5` as fallback. Thinking is always on: read blocks by type, and thinking counts towards `max_tokens`.
+- Each document is saved as it finishes. A run stops starting new ones after 140 s and returns `remaining`; calling again fills the gaps.
+- `PurchaseProgress` runs on `/dashboard?success=true`: waits for the webhook, then writes the full set.
+- `charge.refunded` (full refunds only) removes Full Access. The event must be ticked on the Stripe webhook endpoint.
+- **Tests:** `npm test`, and `npm run test:e2e` against fake Supabase and Claude servers (build with `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54999`). Both run on every pull request.
+
 ## Stack
 Next.js 16 (App Router, Turbopack) on Vercel (syd1). Supabase Postgres + Auth with RLS. Stripe Checkout (one-time purchase). Resend for outbound email. Documents generated with the Claude API (`claude-opus-4-5`, `max_tokens` 4096, concurrency 8 with retry/backoff). Tables: profiles, businesses, subscriptions, documents, analytics_events, email_log. Migrations are in `supabase/`.
 
