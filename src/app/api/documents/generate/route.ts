@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { generateMarkdown } from '@/lib/documents/claude'
 import {
   buildSopPrompt,
   buildSubcontractorPackPrompt,
@@ -15,11 +15,6 @@ import { track } from '@/lib/analytics/track'
 // Vercel silently caps this to the plan maximum if it is lower.
 export const maxDuration = 300
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY ?? 'missing',
-})
-
-const MAX_ATTEMPTS = 4
 // Firing all ~24 prompts at once reliably triggered 529 Overloaded responses.
 // A modest cap plus backoff is far more likely to complete than a burst.
 const CONCURRENCY = 8
@@ -30,43 +25,12 @@ const LOCK_TTL_MS = 6 * 60 * 1000
 // regenerated (every attempt costs an API call): 2 originals plus 6 redos.
 const FREE_MAX_DOCUMENT_ROWS = 8
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
-function isRetryable(err: unknown): boolean {
-  const status = (err as { status?: number })?.status
-  if (typeof status === 'number') {
-    // 429 rate limit, 529 overloaded, and any 5xx are worth another go.
-    return status === 408 || status === 409 || status === 429 || status >= 500
-  }
-  const name = (err as { name?: string })?.name
-  return name === 'APIConnectionError' || name === 'APIConnectionTimeoutError'
-}
-
-async function callClaude(prompt: string): Promise<string> {
-  let lastErr: unknown
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    try {
-      const message = await anthropic.messages.create({
-        model: 'claude-opus-4-5',
-        max_tokens: 4096,
-        messages: [{ role: 'user', content: prompt }],
-      })
-      const block = message.content[0]
-      if (block.type !== 'text') throw new Error('Unexpected Claude response type')
-      return block.text
-    } catch (err) {
-      lastErr = err
-      if (attempt === MAX_ATTEMPTS || !isRetryable(err)) throw err
-      const backoff = 1000 * 2 ** (attempt - 1) + Math.floor(Math.random() * 400)
-      console.warn(
-        `Claude call failed (attempt ${attempt}/${MAX_ATTEMPTS}), retrying in ${backoff}ms`,
-        (err as { status?: number })?.status ?? err
-      )
-      await sleep(backoff)
-    }
-  }
-  throw lastErr
-}
+// Stop starting new documents after this long. The function is killed at
+// maxDuration, and one document can take over a minute, so this leaves time for
+// the ones in flight to finish. Whatever is left is picked up by the next call.
+const START_BUDGET_MS = 140_000
+// Last moment to give up on a Claude call and still save, log and unlock.
+const CALL_DEADLINE_MS = 285_000
 
 /** Promise.allSettled semantics, but with a cap on how many run at once. */
 async function settleWithConcurrency<T, R>(
@@ -113,6 +77,7 @@ export async function POST(request: Request) {
   let userId: string | null = null
   let stage = 'unknown'
   let releaseLock: (() => Promise<unknown>) | null = null
+  const startedAt = Date.now()
 
   try {
     const supabase = await createClient()
@@ -231,6 +196,16 @@ export async function POST(request: Request) {
         }
       }
 
+      // The key ends up inside the prompt, so accept only ones the app offers.
+      const knownKeys: Record<string, string[]> = {
+        sop: PROCESS_TYPES.map((p) => p.key),
+        quote_template: [...(business.work_activities as string[]), 'general_services'],
+        business_policy: POLICY_TYPES.map((p) => p.key),
+      }
+      if (activityKey && knownKeys[docType] && !knownKeys[docType].includes(activityKey)) {
+        return NextResponse.json({ error: 'Unknown document' }, { status: 400 })
+      }
+
       let task: Task
 
       if (docType === 'sop') {
@@ -273,7 +248,9 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Unknown document type' }, { status: 400 })
       }
 
-      const markdown = await callClaude(task.prompt)
+      const markdown = await generateMarkdown(task.prompt, {
+        deadline: startedAt + CALL_DEADLINE_MS,
+      })
 
       // Retire the old version only once the new text exists, so a failed
       // generation never takes away the document the user already had.
@@ -333,7 +310,6 @@ export async function POST(request: Request) {
     const existingKeys = new Set(
       (existingDocs ?? []).map((d) => `${d.type}::${d.activity_key ?? ''}`)
     )
-    const hasAnyDocs = existingKeys.size > 0
 
     // Build task list — the full starter suite:
     // 8 core-process SOPs + 1 subcontractor pack + 1 quote template per selected
@@ -384,21 +360,45 @@ export async function POST(request: Request) {
     let tasksToRun: Task[]
     if (isPaid) {
       tasksToRun = notYetGenerated
-    } else if (hasAnyDocs) {
-      // Free set already generated at some point — nothing more without payment.
-      return NextResponse.json({
-        message: 'Free plan documents already generated. Upgrade for the full set.',
-      })
     } else {
+      // Whichever of the two free documents is still missing. Checking for "any
+      // document at all" left an account stuck on one if the other had failed.
+      const hasQuote = [...existingKeys].some((k) => k.startsWith('quote_template::'))
       const freeSop = notYetGenerated.find((t) => t.type === 'sop' && t.activityKey === FREE_SOP_KEY)
-      const freeQuote = notYetGenerated.find((t) => t.type === 'quote_template')
+      const freeQuote = hasQuote ? undefined : notYetGenerated.find((t) => t.type === 'quote_template')
       tasksToRun = [freeSop, freeQuote].filter((t): t is Task => t !== undefined)
+      if (tasksToRun.length === 0) {
+        return NextResponse.json({
+          message: 'Free plan documents already generated. Upgrade for the full set.',
+        })
+      }
     }
 
-    // Generate this batch, capped concurrency with retry/backoff.
+    // Save each document as soon as it is written. Saving only at the end meant
+    // a timeout on a paid run of 20+ documents would lose every one of them.
+    let notStarted = 0
     const results = await settleWithConcurrency(tasksToRun, CONCURRENCY, async (task) => {
-      const markdown = await callClaude(task.prompt)
-      return { ...task, markdown }
+      if (Date.now() - startedAt > START_BUDGET_MS) {
+        notStarted++
+        return false
+      }
+      const markdown = await generateMarkdown(task.prompt, {
+        deadline: startedAt + CALL_DEADLINE_MS,
+      })
+      const { error: insertError } = await admin.from('documents').insert({
+        business_id: business.id,
+        user_id: user.id,
+        type: task.type,
+        title: task.title,
+        content: { markdown, generated_at: new Date().toISOString() },
+        activity_key: task.activityKey ?? null,
+        state: business.state,
+        regulatory_citation: '',
+        is_current: true,
+        version: 1,
+      })
+      if (insertError) throw new Error(`Could not save document: ${insertError.message}`)
+      return true
     })
 
     const failures: string[] = []
@@ -409,29 +409,9 @@ export async function POST(request: Request) {
         console.error(`Failed to generate ${label}:`, r.reason)
       }
     })
+    const generated = results.filter((r) => r.status === 'fulfilled' && r.value).length
 
-    const inserts = results
-      .filter(
-        (r): r is PromiseFulfilledResult<Task & { markdown: string }> =>
-          r.status === 'fulfilled'
-      )
-      .map(({ value }) => ({
-        business_id: business.id,
-        user_id: user.id,
-        type: value.type,
-        title: value.title,
-        content: {
-          markdown: value.markdown,
-          generated_at: new Date().toISOString(),
-        },
-        activity_key: value.activityKey ?? null,
-        state: business.state,
-        regulatory_citation: '',
-        is_current: true,
-        version: 1,
-      }))
-
-    if (inserts.length === 0) {
+    if (generated === 0) {
       const firstReason = results.find((r) => r.status === 'rejected') as
         | PromiseRejectedResult
         | undefined
@@ -447,25 +427,19 @@ export async function POST(request: Request) {
       )
     }
 
-    const { error: insertError } = await admin.from('documents').insert(inserts)
-
-    if (insertError) {
-      console.error('Insert error:', insertError)
-      await track('generation_failed', user.id, { detail: insertError.message, stage: 'full-insert' })
-      return NextResponse.json({ error: insertError.message }, { status: 500 })
-    }
-
     await track('generation_completed', user.id, {
-      generated: inserts.length,
+      generated,
       failed: failures.length,
+      not_started: notStarted,
       tier: isPaid ? 'paid' : 'free',
     })
 
     return NextResponse.json({
       success: true,
-      generated: inserts.length,
+      generated,
       failed: failures.length,
       failedDocuments: failures,
+      remaining: failures.length + notStarted,
     })
   } catch (err) {
     console.error('Generation error:', err)

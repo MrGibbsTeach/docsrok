@@ -26,9 +26,17 @@ export async function POST() {
     // Get or create Stripe customer
     const { data: subscription } = await supabase
       .from('subscriptions')
-      .select('stripe_customer_id')
+      .select('stripe_customer_id, status')
       .eq('user_id', user.id)
       .single()
+
+    // One-time purchase: never let someone pay for it twice.
+    if (subscription?.status === 'active') {
+      return NextResponse.json(
+        { error: 'You already have Full Access. Your documents are on your dashboard.' },
+        { status: 409 }
+      )
+    }
 
     let customerId = subscription?.stripe_customer_id
 

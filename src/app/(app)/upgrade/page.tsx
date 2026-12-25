@@ -14,6 +14,13 @@ export default async function UpgradePage() {
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
+  const { data: subscription } = await supabase
+    .from('subscriptions')
+    .select('status')
+    .eq('user_id', user.id)
+    .single()
+  if (subscription?.status === 'active') redirect('/dashboard')
+
   const { data: business } = await supabase
     .from('businesses')
     .select('name, work_activities')

@@ -19,7 +19,7 @@ function planFromPrice(priceId: string | undefined): 'core' | 'plus' | 'team' {
 // field is genuinely absent (RangeError: Invalid time value otherwise).
 function getCurrentPeriodEndIso(sub: Stripe.Subscription): string | null {
   const raw =
-    (sub as any).current_period_end ??
+    (sub as { current_period_end?: number }).current_period_end ??
     sub.items?.data?.[0]?.current_period_end
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return null
   return new Date(raw * 1000).toISOString()
@@ -228,8 +228,37 @@ export async function POST(request: Request) {
         break
       }
 
+      // Needs `charge.refunded` ticked on the webhook endpoint in Stripe.
+      case 'charge.refunded': {
+        const charge = event.data.object as Stripe.Charge
+        // `refunded` is only true once the whole amount is back. A partial
+        // refund is goodwill, not a cancelled purchase.
+        if (!charge.refunded || !charge.customer) break
+        const customerId =
+          typeof charge.customer === 'string' ? charge.customer : charge.customer.id
+        const { error, data } = await supabase
+          .from('subscriptions')
+          .update({ status: 'canceled', plan: 'trial' })
+          .eq('stripe_customer_id', customerId)
+          .eq('status', 'active')
+          .select('user_id')
+        if (error) {
+          console.error('charge.refunded: update failed', error)
+          return NextResponse.json({ error: 'Subscription update failed' }, { status: 500 })
+        }
+        if (data?.[0]) {
+          await track('purchase_refunded', data[0].user_id, {
+            amount_refunded: charge.amount_refunded,
+          })
+        }
+        break
+      }
+
       case 'invoice.payment_failed': {
-        const invoice = event.data.object as any
+        const invoice = event.data.object as {
+          subscription?: string
+          parent?: { subscription_details?: { subscription?: string } }
+        }
         const subscriptionId =
           invoice.subscription ?? invoice.parent?.subscription_details?.subscription
         if (subscriptionId) {
