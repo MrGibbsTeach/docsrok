@@ -87,7 +87,7 @@ export default function PurchaseProgress({
 
   if (!isPaid) {
     return (
-      <div role="status" className="bg-gray-50 border border-gray-200 text-gray-700 text-sm px-4 py-3 rounded-lg">
+      <div role="status" className="bg-paper-dim border border-line text-ink-2 text-sm px-4 py-3 rounded-lg">
         {slow ? (
           <>
             Your payment has not been confirmed yet. Please don&apos;t pay again. Reload this page in
@@ -117,7 +117,7 @@ export default function PurchaseProgress({
         </span>
         <button
           onClick={() => void writeDocuments()}
-          className="shrink-0 bg-orange-600 text-white font-semibold px-4 py-1.5 rounded-lg hover:bg-orange-700"
+          className="shrink-0 bg-brand text-white font-semibold px-4 py-1.5 rounded-lg hover:bg-brand-dark"
         >
           Try again
         </button>

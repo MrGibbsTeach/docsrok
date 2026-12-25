@@ -12,11 +12,12 @@ export const metadata: Metadata = {
   alternates: { canonical: '/resources' },
 }
 
-const TRADE_ORDER = ['electrician', 'plumber', 'builder']
+const TRADE_ORDER = ['builder', 'landscaper', 'electrician', 'plumber']
 const TRADE_TITLES: Record<string, string> = {
   electrician: 'Electricians',
   plumber: 'Plumbers',
   builder: 'Builders',
+  landscaper: 'Landscapers',
 }
 
 const FREE_RESOURCES = [
@@ -80,7 +81,11 @@ export default function ResourcesIndexPage() {
                 <h2 className="border-l-2 border-brand pl-3 font-display text-xl font-bold text-ink">
                   {TRADE_TITLES[trade]}
                 </h2>
-                <div className="mt-5 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+                <div
+                  className={`mt-5 grid gap-px overflow-hidden rounded-lg border border-line bg-line ${
+                    pages.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+                  }`}
+                >
                   {pages.map((p) => (
                     <Link
                       key={p.slug}

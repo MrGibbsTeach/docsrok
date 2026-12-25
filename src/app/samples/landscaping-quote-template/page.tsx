@@ -53,7 +53,7 @@ export default function SamplePage() {
         </div>
 
         <article
-          className="doc-content mt-10 overflow-x-auto rounded-lg border border-line bg-white p-5 text-sm leading-relaxed text-gray-800 sm:p-10"
+          className="doc-content mt-10 overflow-x-auto rounded-lg border border-line bg-white p-5 text-sm leading-relaxed text-ink sm:p-10"
           dangerouslySetInnerHTML={{ __html: markdownToHtml(sample.markdown) }}
         />
       </main>

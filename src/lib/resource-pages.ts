@@ -17,6 +17,9 @@ export type ResourcePage = {
   painPoint: string
   scenario: string
   marketNote: string
+  /** Replaces the generic licence sentence where the rules differ. */
+  licenceNote?: string
+  licenceSource?: { label: string; url: string }
 }
 
 const TRADES = [
@@ -96,6 +99,50 @@ export const RESOURCE_PAGES: ResourcePage[] = TRADES.flatMap((trade) =>
     scenario: trade.scenario,
     marketNote: s.marketNote,
   }))
+)
+
+// Landscapers: two of the first three real signups, from QLD and WA. Licensing
+// works differently in each state, so the notes are written per state from the
+// linked government pages (read 25 Dec 2026).
+const LANDSCAPER = {
+  industryValue: 'landscaping',
+  tradeLabel: 'Landscapers',
+  tradeSearchTerm: 'landscaper',
+  painPoint:
+    'A landscaping quote often goes out as a text message with one number in it. Then the client asks whether the old paving was being taken away, who pays for extra soil, and why the turf died in February.',
+  scenario:
+    'a job runs over because of rock, drainage or access that nobody wrote down, and there is no agreed way to price the extra work.',
+}
+
+RESOURCE_PAGES.push(
+  {
+    ...LANDSCAPER,
+    slug: 'landscaper-templates-wa',
+    state: 'WA',
+    stateLabel: 'Western Australia',
+    regulator: 'Building and Energy WA',
+    marketNote: '',
+    licenceNote:
+      'In Western Australia, larger jobs that need a building permit can also need a registered building contractor, with exemptions for some work. Check with your local council and Building and Energy.',
+    licenceSource: {
+      label: 'Do I need to be a registered building contractor?',
+      url: 'https://www.wa.gov.au/media/163711/download',
+    },
+  },
+  {
+    ...LANDSCAPER,
+    slug: 'landscaper-templates-qld',
+    state: 'QLD',
+    stateLabel: 'Queensland',
+    regulator: 'the QBCC',
+    marketNote: '',
+    licenceNote:
+      'In Queensland, structural landscaping worth more than $3,300 in labour and materials needs a QBCC licence.',
+    licenceSource: {
+      label: 'Structural landscaping (trade) licence',
+      url: 'https://ablis.business.gov.au/service/qld/structural-landscaping-trade-licence/42422',
+    },
+  }
 )
 
 export function getResourcePage(slug: string): ResourcePage | undefined {

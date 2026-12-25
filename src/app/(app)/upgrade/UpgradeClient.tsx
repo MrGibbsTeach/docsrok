@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import ExitSurvey from '@/components/ExitSurvey'
+import type { DocumentType } from '@/lib/types'
+import { DOCUMENT_SECTIONS } from '@/lib/documents/sections'
 
 // PIVOT (7 Sept 2026): moved from 3 monthly subscription tiers to a single
 // one-time $149 AUD purchase that unlocks the full document set. The free
@@ -24,7 +26,7 @@ export default function UpgradeClient({
   generatedCount,
 }: {
   businessName: string | null
-  locked: { group: string; items: string[] }[]
+  locked: { group: string; type: DocumentType; items: string[] }[]
   generatedCount: number
 }) {
   const [loading, setLoading] = useState(false)
@@ -54,8 +56,8 @@ export default function UpgradeClient({
   return (
     <div className="max-w-xl mx-auto py-8">
       <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-3">Unlock your full document set</h1>
-        <p className="text-gray-500">
+        <h1 className="font-display text-3xl font-bold text-ink mb-3">Unlock your full document set</h1>
+        <p className="text-muted">
           {businessName ? `Built around ${businessName}. ` : ''}One payment. No subscription, no monthly fee, no lock-in.
         </p>
       </div>
@@ -66,20 +68,20 @@ export default function UpgradeClient({
         </div>
       )}
 
-      <div className="rounded-2xl border-2 border-orange-500 shadow-lg shadow-orange-100 p-8">
+      <div className="rounded-2xl border-2 border-brand shadow-lg shadow-line p-8">
         <div className="mb-6 text-center">
           <div className="flex items-baseline justify-center gap-1">
-            <span className="text-5xl font-bold text-gray-900">$149</span>
-            <span className="text-gray-500 text-sm">AUD, one-time</span>
+            <span className="text-5xl font-bold text-ink">$149</span>
+            <span className="text-muted text-sm">AUD, one-time</span>
           </div>
-          <p className="text-sm text-gray-500 mt-2">Full Access — your complete document set</p>
+          <p className="text-sm text-muted mt-2">Full Access — your complete document set</p>
         </div>
 
         <ul className="space-y-2.5 mb-8">
           {INCLUDED.map((f) => (
-            <li key={f} className="flex items-start gap-2 text-sm text-gray-700">
+            <li key={f} className="flex items-start gap-2 text-sm text-ink-2">
               <svg
-                className="w-4 h-4 text-orange-500 mt-0.5 shrink-0"
+                className="w-4 h-4 text-brand mt-0.5 shrink-0"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -92,22 +94,44 @@ export default function UpgradeClient({
           ))}
         </ul>
 
+        <p className="mb-6 text-center text-sm text-muted">
+          Want to judge the quality first?{' '}
+          <a
+            href="/samples/landscaping-quote-template"
+            target="_blank"
+            className="text-brand underline"
+          >
+            Read a full sample
+          </a>
+          .
+        </p>
+
         {locked.length > 0 && (
-          <div className="mb-8 rounded-xl bg-gray-50 border border-gray-200 p-4">
-            <p className="text-sm font-semibold text-gray-900 mb-1">
+          <div className="mb-8 rounded-xl bg-paper-dim border border-line p-4">
+            <p className="text-sm font-semibold text-ink mb-1">
               You have {generatedCount} of your documents. Here is what $149 adds:
             </p>
             <div className="mt-3 space-y-3">
               {locked.map((g) => (
                 <div key={g.group}>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-1">
                     {g.group} ({g.items.length})
                   </p>
-                  <ul className="text-sm text-gray-700 space-y-0.5">
+                  <ul className="text-sm text-ink-2 space-y-0.5">
                     {g.items.map((i) => (
-                      <li key={i}>🔒 {i}</li>
+                      <li key={i}>{i}</li>
                     ))}
                   </ul>
+                  <details className="mt-1 text-sm">
+                    <summary className="cursor-pointer text-brand hover:underline">
+                      What&apos;s inside
+                    </summary>
+                    <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-ink-2">
+                      {DOCUMENT_SECTIONS[g.type].map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ol>
+                  </details>
                 </div>
               ))}
             </div>
@@ -117,7 +141,7 @@ export default function UpgradeClient({
         <button
           onClick={handleUpgrade}
           disabled={loading}
-          className="w-full py-3 rounded-xl font-semibold text-sm bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-50 transition-colors"
+          className="w-full py-3 rounded-xl font-semibold text-sm bg-brand text-white hover:bg-brand-dark disabled:opacity-50 transition-colors"
         >
           {loading ? 'Redirecting…' : 'Unlock for $149 →'}
         </button>
@@ -125,11 +149,11 @@ export default function UpgradeClient({
 
       <ExitSurvey />
 
-      <div className="mt-8 text-center text-sm text-gray-400">
-        <p>Price in AUD · GST inclusive · Secure payment via Stripe</p>
+      <div className="mt-8 text-center text-sm text-muted">
+        <p>$149 AUD is the total you pay. Secure payment via Stripe.</p>
         <p className="mt-1">
           Questions?{' '}
-          <a href="mailto:support@docsrok.com" className="text-orange-600 hover:underline">
+          <a href="mailto:support@docsrok.com" className="text-brand hover:underline">
             support@docsrok.com
           </a>
         </p>

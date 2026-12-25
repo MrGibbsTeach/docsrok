@@ -84,7 +84,7 @@ export default function BuilderQuoteTemplatePage() {
           The full template
         </h2>
         <article
-          className="doc-content mt-4 overflow-x-auto rounded-lg border border-line bg-white p-5 text-sm leading-relaxed text-gray-800 sm:p-10"
+          className="doc-content mt-4 overflow-x-auto rounded-lg border border-line bg-white p-5 text-sm leading-relaxed text-ink sm:p-10"
           dangerouslySetInnerHTML={{ __html: markdownToHtml(template.markdown) }}
         />
 

@@ -6,26 +6,26 @@ export const metadata: Metadata = {
   description: 'Privacy Policy for Docs Rok — how we collect, use, and protect your information.',
 }
 
-const LAST_UPDATED = '28 June 2026'
+const LAST_UPDATED = '25 December 2026'
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-white">
-      <nav className="border-b border-gray-100 bg-white">
+    <div className="min-h-screen bg-paper">
+      <nav className="border-b border-line bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="text-orange-600 font-bold text-lg tracking-tight">Docs Rok</Link>
-          <Link href="/login" className="text-sm text-gray-500 hover:text-gray-800 transition-colors">Sign in</Link>
+          <Link href="/" className="text-brand font-bold text-lg tracking-tight">Docs Rok</Link>
+          <Link href="/login" className="text-sm text-muted hover:text-ink transition-colors">Sign in</Link>
         </div>
       </nav>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Privacy Policy</h1>
-        <p className="text-sm text-gray-400 mb-10">Last updated: {LAST_UPDATED}</p>
+        <h1 className="text-3xl font-bold text-ink mb-2">Privacy Policy</h1>
+        <p className="text-sm text-muted mb-10">Last updated: {LAST_UPDATED}</p>
 
-        <div className="prose prose-gray max-w-none space-y-8 text-sm leading-relaxed text-gray-700">
+        <div className="prose prose-gray max-w-none space-y-8 text-sm leading-relaxed text-ink-2">
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">1. About this Policy</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">1. About this Policy</h2>
             <p>
               Docs Rok (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) operates the Docs Rok platform at docsrok.com.
               This Privacy Policy explains how we collect, use, store, and disclose personal information
@@ -41,17 +41,17 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">2. What information we collect</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">2. What information we collect</h2>
             <p>We collect the following categories of information:</p>
 
-            <h3 className="font-semibold text-gray-800 mt-4 mb-2">Account information</h3>
+            <h3 className="font-semibold text-ink mt-4 mb-2">Account information</h3>
             <ul className="list-disc pl-5 space-y-1">
               <li>Email address (used for login and transactional emails)</li>
               <li>Full name (optional, used in document generation)</li>
               <li>Password (stored as a secure hash — we never store your plain text password)</li>
             </ul>
 
-            <h3 className="font-semibold text-gray-800 mt-4 mb-2">Business information</h3>
+            <h3 className="font-semibold text-ink mt-4 mb-2">Business information</h3>
             <p>
               You provide this information during onboarding. It is used to generate your business documents:
             </p>
@@ -66,14 +66,14 @@ export default function PrivacyPage() {
               <li>Services offered by your business</li>
             </ul>
 
-            <h3 className="font-semibold text-gray-800 mt-4 mb-2">Payment information</h3>
+            <h3 className="font-semibold text-ink mt-4 mb-2">Payment information</h3>
             <p>
               Payment details (credit card numbers, billing address) are collected and processed
               directly by Stripe, Inc. We do not store your credit card number or CVV. We store
               only a Stripe customer ID and subscription status in our database.
             </p>
 
-            <h3 className="font-semibold text-gray-800 mt-4 mb-2">Usage information</h3>
+            <h3 className="font-semibold text-ink mt-4 mb-2">Usage information</h3>
             <ul className="list-disc pl-5 space-y-1">
               <li>Log data (IP address, browser type, pages visited, timestamps)</li>
               <li>Documents you generate and view</li>
@@ -82,83 +82,93 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">3. How we use your information</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">3. How we use your information</h2>
             <p>We use your information for the following purposes:</p>
             <ul className="list-disc pl-5 space-y-2 mt-3">
               <li><strong>Providing the service</strong> — generating business-operations documents customised to your business</li>
               <li><strong>Account management</strong> — creating and maintaining your account, authentication, and access control</li>
-              <li><strong>Billing and payments</strong> — processing subscriptions and managing your billing through Stripe</li>
-              <li><strong>Transactional emails</strong> — sending account confirmation and payment receipts via Resend</li>
+              <li><strong>Billing and payments</strong> — processing your purchase through Stripe</li>
+              <li><strong>Emails</strong> — account and password emails, plus occasional follow-ups about your free documents, sent via Resend. Every follow-up has a one-click unsubscribe link</li>
               <li><strong>Service improvements</strong> — understanding how users interact with the platform to improve features</li>
               <li><strong>Legal compliance</strong> — meeting our obligations under applicable Australian law</li>
             </ul>
             <p className="mt-3">
-              We do not use your business information for marketing, do not sell your data to third parties,
-              and do not use it for any purpose other than providing the Docs Rok service.
+              We do not sell your data to third parties, and we do not use it for any purpose other than
+              those listed above.
             </p>
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">4. Third-party services we use</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">4. Third-party services we use</h2>
             <p>
               To provide Docs Rok, we share data with the following trusted third-party services.
               Each is bound by its own privacy policy and security standards:
             </p>
 
             <div className="mt-4 space-y-4">
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="font-semibold text-gray-800">Supabase (Database and Authentication)</div>
-                <div className="text-gray-600 mt-1">
+              <div className="bg-paper-dim rounded-lg p-4">
+                <div className="font-semibold text-ink">Supabase (Database and Authentication)</div>
+                <div className="text-ink-2 mt-1">
                   Your account and business data is stored in a Supabase PostgreSQL database hosted
-                  in Sydney, Australia (AWS ap-southeast-2). Supabase provides authentication and
+                  in Singapore (AWS ap-southeast-1). Supabase provides authentication and
                   enforces row-level security so your data is only accessible to you.
                 </div>
-                <div className="mt-1"><a href="https://supabase.com/privacy" className="text-orange-600 hover:underline" target="_blank" rel="noopener noreferrer">supabase.com/privacy</a></div>
+                <div className="mt-1"><a href="https://supabase.com/privacy" className="text-brand hover:underline" target="_blank" rel="noopener noreferrer">supabase.com/privacy</a></div>
               </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="font-semibold text-gray-800">Anthropic (Document Generation)</div>
-                <div className="text-gray-600 mt-1">
+              <div className="bg-paper-dim rounded-lg p-4">
+                <div className="font-semibold text-ink">Anthropic (Document Generation)</div>
+                <div className="text-ink-2 mt-1">
                   Your business information (name, ABN, state, industry, work activities) is sent
                   to Anthropic&rsquo;s Claude API to generate your documents. Anthropic processes
                   this data to generate text and does not retain it for training purposes under
                   its API terms.
                 </div>
-                <div className="mt-1"><a href="https://www.anthropic.com/privacy" className="text-orange-600 hover:underline" target="_blank" rel="noopener noreferrer">anthropic.com/privacy</a></div>
+                <div className="mt-1"><a href="https://www.anthropic.com/privacy" className="text-brand hover:underline" target="_blank" rel="noopener noreferrer">anthropic.com/privacy</a></div>
               </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="font-semibold text-gray-800">Stripe (Payments)</div>
-                <div className="text-gray-600 mt-1">
-                  Subscription billing is handled by Stripe, Inc. Stripe collects and processes your
+              <div className="bg-paper-dim rounded-lg p-4">
+                <div className="font-semibold text-ink">Stripe (Payments)</div>
+                <div className="text-ink-2 mt-1">
+                  Payments are handled by Stripe, Inc. Stripe collects and processes your
                   payment card details directly — we never see or store your card number. Stripe is
                   PCI DSS Level 1 certified.
                 </div>
-                <div className="mt-1"><a href="https://stripe.com/privacy" className="text-orange-600 hover:underline" target="_blank" rel="noopener noreferrer">stripe.com/privacy</a></div>
+                <div className="mt-1"><a href="https://stripe.com/privacy" className="text-brand hover:underline" target="_blank" rel="noopener noreferrer">stripe.com/privacy</a></div>
               </div>
 
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="font-semibold text-gray-800">Resend (Transactional Email)</div>
-                <div className="text-gray-600 mt-1">
-                  We use Resend to send account confirmation and payment confirmation
-                  emails. Your email address is shared with Resend solely for this purpose.
+              <div className="bg-paper-dim rounded-lg p-4">
+                <div className="font-semibold text-ink">Vercel (Hosting and Visitor Counts)</div>
+                <div className="text-ink-2 mt-1">
+                  Our website runs on Vercel, which processes standard request data such as your IP
+                  address and browser type. We may use Vercel Web Analytics to count page visits. It
+                  does not use cookies.
                 </div>
-                <div className="mt-1"><a href="https://resend.com/privacy" className="text-orange-600 hover:underline" target="_blank" rel="noopener noreferrer">resend.com/privacy</a></div>
+                <div className="mt-1"><a href="https://vercel.com/legal/privacy-policy" className="text-brand hover:underline" target="_blank" rel="noopener noreferrer">vercel.com/legal/privacy-policy</a></div>
+              </div>
+
+              <div className="bg-paper-dim rounded-lg p-4">
+                <div className="font-semibold text-ink">Resend (Email)</div>
+                <div className="text-ink-2 mt-1">
+                  We use Resend to send the emails described in Section 3. Your email address is
+                  shared with Resend solely for this purpose.
+                </div>
+                <div className="mt-1"><a href="https://resend.com/privacy" className="text-brand hover:underline" target="_blank" rel="noopener noreferrer">resend.com/privacy</a></div>
               </div>
             </div>
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">5. Data storage and security</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">5. Data storage and security</h2>
             <p>
-              Your data is stored in Australia (Sydney). We implement the following security measures:
+              Your account and documents are stored in Singapore. The services in Section 4 may also
+              process data in other countries, including the United States. We implement the following security measures:
             </p>
             <ul className="list-disc pl-5 space-y-1 mt-3">
               <li>All data is transmitted over HTTPS/TLS encryption</li>
               <li>Passwords are hashed using bcrypt — never stored in plain text</li>
               <li>Row-level security (RLS) ensures each user can only access their own data</li>
               <li>API keys and secrets are stored as environment variables, never in code</li>
-              <li>Database backups are maintained by Supabase</li>
             </ul>
             <p className="mt-3">
               While we take reasonable steps to protect your information, no internet transmission
@@ -167,7 +177,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">6. Data retention</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">6. Data retention</h2>
             <p>
               We retain your personal information and documents for as long as your account is active.
               If you cancel your subscription, we retain your account data for 90 days before deletion,
@@ -180,7 +190,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">7. Your rights</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">7. Your rights</h2>
             <p>Under the Australian Privacy Principles, you have the right to:</p>
             <ul className="list-disc pl-5 space-y-2 mt-3">
               <li><strong>Access</strong> — request a copy of the personal information we hold about you</li>
@@ -190,22 +200,24 @@ export default function PrivacyPage() {
             </ul>
             <p className="mt-3">
               To exercise any of these rights, contact us at{' '}
-              <a href="mailto:support@docsrok.com" className="text-orange-600 hover:underline">support@docsrok.com</a>.
+              <a href="mailto:support@docsrok.com" className="text-brand hover:underline">support@docsrok.com</a>.
               We will respond within 30 days.
             </p>
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">8. Cookies</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">8. Cookies</h2>
             <p>
-              Docs Rok uses session cookies for authentication (to keep you logged in). We do not use
+              Docs Rok uses cookies to keep you logged in. If you arrive from an ad or a link on another
+              site, we also set one cookie of our own for up to 90 days that remembers where you came
+              from, so we know which channels work. We do not use
               advertising cookies or third-party tracking cookies. We do not use Google Analytics or
               any advertising pixel on our platform.
             </p>
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">9. Children</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">9. Children</h2>
             <p>
               Docs Rok is a business service and is not directed at individuals under 18 years of age.
               We do not knowingly collect personal information from children.
@@ -213,7 +225,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">10. Changes to this policy</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">10. Changes to this policy</h2>
             <p>
               We may update this Privacy Policy from time to time. If we make material changes,
               we will notify you by email and update the &ldquo;Last updated&rdquo; date at the top of this page.
@@ -222,15 +234,15 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">11. Contact and complaints</h2>
+            <h2 className="text-lg font-semibold text-ink mb-3">11. Contact and complaints</h2>
             <p>
               For privacy questions or concerns, contact us at:{' '}
-              <a href="mailto:support@docsrok.com" className="text-orange-600 hover:underline">support@docsrok.com</a>
+              <a href="mailto:support@docsrok.com" className="text-brand hover:underline">support@docsrok.com</a>
             </p>
             <p className="mt-3">
               If you are not satisfied with our response, you may lodge a complaint with the
               Office of the Australian Information Commissioner (OAIC) at{' '}
-              <a href="https://www.oaic.gov.au" className="text-orange-600 hover:underline" target="_blank" rel="noopener noreferrer">oaic.gov.au</a>{' '}
+              <a href="https://www.oaic.gov.au" className="text-brand hover:underline" target="_blank" rel="noopener noreferrer">oaic.gov.au</a>{' '}
               or by calling 1300 363 992.
             </p>
           </section>
@@ -238,12 +250,12 @@ export default function PrivacyPage() {
         </div>
       </main>
 
-      <footer className="border-t border-gray-100 py-8 px-4 text-center text-xs text-gray-400">
-        <Link href="/" className="text-orange-600 font-semibold">Docs Rok</Link>
+      <footer className="border-t border-line py-8 px-4 text-center text-xs text-muted">
+        <Link href="/" className="text-brand font-semibold">Docs Rok</Link>
         {' · '}
-        <Link href="/privacy" className="hover:text-gray-600">Privacy Policy</Link>
+        <Link href="/privacy" className="hover:text-ink-2">Privacy Policy</Link>
         {' · '}
-        <Link href="/terms" className="hover:text-gray-600">Terms of Service</Link>
+        <Link href="/terms" className="hover:text-ink-2">Terms of Service</Link>
       </footer>
     </div>
   )

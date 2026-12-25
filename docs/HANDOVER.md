@@ -2,6 +2,13 @@
 
 Last updated: 18 Oct 2026. Master at `4b936a0`. No business figures, customer data or secrets belong in this file.
 
+## Site conventions (25 Dec 2026)
+- Colours: use the tokens in `globals.css` (`brand`, `ink`, `muted`, `line`, `paper`), never `gray-*` or `orange-*`.
+- `src/lib/documents/sections.ts` lists what is inside each document for the upgrade page. A test fails if it drifts from the prompts.
+- Price wording is "$149 AUD is the total you pay" everywhere. Checkout adds no tax.
+- Privacy policy must match reality: the database is in Singapore (`ap-southeast-1`).
+- `public/<key>.txt` is the IndexNow key. Do not delete it.
+
 ## Generation and payments (25 Dec 2026)
 - **Model:** set only in `src/lib/documents/claude.ts`. `claude-opus-4-5` retires 22 Jan 2027, so this moved to `claude-opus-5-6` with `claude-opus-5-5` as fallback. Thinking is always on: read blocks by type, and thinking counts towards `max_tokens`.
 - Each document is saved as it finishes. A run stops starting new ones after 140 s and returns `remaining`; calling again fills the gaps.

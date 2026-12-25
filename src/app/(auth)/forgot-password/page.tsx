@@ -28,42 +28,42 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 px-4">
+    <div className="min-h-screen bg-paper-dim flex flex-col justify-center py-12 px-4">
       <div className="max-w-md w-full mx-auto space-y-8">
         <div className="text-center">
-          <Link href="/" className="text-2xl font-bold text-orange-600">
+          <Link href="/" className="text-2xl font-bold text-brand">
             Docs Rok
           </Link>
-          <h2 className="mt-4 text-2xl font-semibold text-gray-900">Reset your password</h2>
+          <h2 className="font-display mt-4 text-2xl font-semibold text-ink">Reset your password</h2>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+        <div className="bg-white rounded-xl shadow-sm border border-line p-8">
           {sent ? (
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-ink-2">
               If there is an account for {email}, a reset link is on its way. Check your spam folder if it
               has not arrived in a few minutes.
             </p>
           ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="email" className="block text-sm font-medium text-ink-2 mb-1">
                 Email address
               </label>
               <input id="email" type="email" autoComplete="email" required value={email}
-                onChange={(e) => setEmail(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent" />
+                onChange={(e) => setEmail(e.target.value)} className="w-full px-3 py-2 border border-line rounded-lg text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent" />
             </div>
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-lg">
                 {error}
               </div>
             )}
-            <button type="submit" disabled={loading} className="w-full bg-orange-600 text-white py-2.5 px-4 rounded-lg font-semibold hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            <button type="submit" disabled={loading} className="w-full bg-brand text-white py-2.5 px-4 rounded-lg font-semibold hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
               {loading ? 'Sending…' : 'Send reset link'}
             </button>
           </form>
           )}
           <p className="mt-4 text-center text-sm">
-            <Link href="/login" className="text-orange-600 font-medium hover:text-orange-700">Back to sign in</Link>
+            <Link href="/login" className="text-brand font-medium hover:text-brand-dark">Back to sign in</Link>
           </p>
         </div>
       </div>
