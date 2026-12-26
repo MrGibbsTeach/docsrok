@@ -147,20 +147,22 @@ export function markdownToHtml(markdown: string): string {
     if (h1) { closeList(); out.push(`<h1>${inlineParse(h1[1])}</h1>`); continue }
 
     // ── Unordered list ──────────────────────────────────────
-    const ul = line.match(/^[-*+] (.+)/)
+    const ul = line.match(/^(\s*)[-*+] (.+)/)
     if (ul) {
       if (inOl) { out.push('</ol>'); inOl = false }
       if (!inUl) { out.push('<ul>'); inUl = true }
-      out.push(`<li>${inlineParse(ul[1])}</li>`)
+      out.push(`<li${ul[1].length >= 2 ? ' class="sub"' : ''}>${inlineParse(ul[2])}</li>`)
       continue
     }
 
     // ── Ordered list ────────────────────────────────────────
-    const ol = line.match(/^\d+\. (.+)/)
+    const ol = line.match(/^\s*(\d+)\. (.+)/)
     if (ol) {
       if (inUl) { out.push('</ul>'); inUl = false }
       if (!inOl) { out.push('<ol>'); inOl = true }
-      out.push(`<li>${inlineParse(ol[1])}</li>`)
+      // Keep the written number: a blank line or sub-list between steps ends the
+      // <ol>, and without this the next step would start again at 1.
+      out.push(`<li value="${ol[1]}">${inlineParse(ol[2])}</li>`)
       continue
     }
 
