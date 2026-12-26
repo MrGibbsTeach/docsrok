@@ -6,6 +6,11 @@ export const DOC_CONTENT_CSS = `
         .doc-content h4 { font-size: 0.9rem; font-weight: 600; margin: 0.75rem 0 0.25rem; color: #374151; }
         .doc-content p { margin: 0 0 0.75rem; line-height: 1.65; }
         .doc-content ul, .doc-content ol { margin: 0 0 0.75rem 1.5rem; }
+        .doc-content ul { list-style: disc; }
+        .doc-content ol { list-style: decimal; }
+        .doc-content li.sub { margin-left: 1.25rem; list-style: circle; }
+        .doc-content h1, .doc-content h2, .doc-content h3, .doc-content h4 { break-after: avoid; }
+        .doc-content tr { break-inside: avoid; }
         .doc-content li { margin-bottom: 0.25rem; line-height: 1.6; }
         .doc-content hr { border: none; border-top: 1px solid #e5e7eb; margin: 1.5rem 0; }
         .doc-content blockquote { border-left: 4px solid #ea580c; padding: 0.5rem 1rem; margin: 1rem 0; background: #fff7ed; border-radius: 0 6px 6px 0; color: #92400e; font-weight: 500; }
