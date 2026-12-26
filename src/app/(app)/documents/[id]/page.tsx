@@ -1,6 +1,7 @@
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { markdownToHtml } from '@/lib/documents/markdown-to-html'
+import { splitOwnerNotes } from '@/lib/documents/output-rules'
 import PrintButton from './PrintButton'
 import { DOC_CONTENT_CSS } from '@/lib/documents/doc-styles'
 import ViewTracker from './ViewTracker'
@@ -30,7 +31,9 @@ export default async function DocumentPage({
 
   if (!doc) notFound()
 
-  const markdown = (doc.content as { markdown?: string })?.markdown ?? ''
+  const content = doc.content as { markdown?: string; owner_notes?: string } | null
+  const { markdown, notes: embeddedNotes } = splitOwnerNotes(content?.markdown ?? '')
+  const ownerNotes = content?.owner_notes || embeddedNotes
   const html = markdownToHtml(markdown)
 
   return (
@@ -65,6 +68,23 @@ export default async function DocumentPage({
         </div>
         <ViewTracker docType={doc.type} />
       </div>
+
+      {/* For the owner only: never printed and never in the Word file */}
+      {ownerNotes && (
+        <aside className="no-print mx-auto mb-6 max-w-4xl rounded-lg border border-brand/25 bg-brand-light p-5">
+          <h2 className="font-display font-bold text-ink">Check before you use this</h2>
+          <div
+            className="doc-content mt-2 text-sm text-ink-2"
+            dangerouslySetInnerHTML={{ __html: markdownToHtml(ownerNotes) }}
+          />
+          <p className="mt-3 text-sm text-ink-2">
+            Only you see this box. It isn&apos;t in the PDF or Word file.{' '}
+            <a href="/business" className="text-brand underline">
+              Update your business details
+            </a>
+          </p>
+        </aside>
+      )}
 
       {/* Document */}
       <div className="doc-body bg-white rounded-xl border border-line shadow-sm p-5 sm:p-10 max-w-4xl mx-auto">

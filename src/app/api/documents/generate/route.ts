@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { generateMarkdown } from '@/lib/documents/claude'
+import { splitOwnerNotes, withOutputRules } from '@/lib/documents/output-rules'
+import { getDepositRule, RULES_CHECKED } from '@/lib/deposit-rules'
 import {
   buildSopPrompt,
   buildSubcontractorPackPrompt,
@@ -64,6 +66,23 @@ type Task = {
   title: string
   prompt: string
   activityKey?: string
+}
+
+async function writeDocument(
+  task: Task,
+  business: { state: string; industry_type: string },
+  deadline: number
+) {
+  const prompt = withOutputRules(task.prompt, {
+    type: task.type,
+    activityKey: task.activityKey,
+    industryType: business.industry_type,
+    deposit: getDepositRule(business.state),
+    checked: RULES_CHECKED,
+  })
+  const { markdown, notes } = splitOwnerNotes(await generateMarkdown(prompt, { deadline }))
+  if (!markdown) throw new Error('Claude returned notes but no document')
+  return { markdown, owner_notes: notes, generated_at: new Date().toISOString() }
 }
 
 export async function POST(request: Request) {
@@ -248,9 +267,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Unknown document type' }, { status: 400 })
       }
 
-      const markdown = await generateMarkdown(task.prompt, {
-        deadline: startedAt + CALL_DEADLINE_MS,
-      })
+      const content = await writeDocument(task, business, startedAt + CALL_DEADLINE_MS)
 
       // Retire the old version only once the new text exists, so a failed
       // generation never takes away the document the user already had.
@@ -269,7 +286,7 @@ export async function POST(request: Request) {
         user_id: user.id,
         type: task.type,
         title: task.title,
-        content: { markdown, generated_at: new Date().toISOString() },
+        content,
         activity_key: task.activityKey ?? null,
         state: business.state,
         regulatory_citation: '',
@@ -382,15 +399,13 @@ export async function POST(request: Request) {
         notStarted++
         return false
       }
-      const markdown = await generateMarkdown(task.prompt, {
-        deadline: startedAt + CALL_DEADLINE_MS,
-      })
+      const content = await writeDocument(task, business, startedAt + CALL_DEADLINE_MS)
       const { error: insertError } = await admin.from('documents').insert({
         business_id: business.id,
         user_id: user.id,
         type: task.type,
         title: task.title,
-        content: { markdown, generated_at: new Date().toISOString() },
+        content,
         activity_key: task.activityKey ?? null,
         state: business.state,
         regulatory_citation: '',

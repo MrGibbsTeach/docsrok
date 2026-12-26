@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { ABN_ERROR, formatAbn, isValidAbn } from '@/lib/abn'
 import {
   WORK_ACTIVITIES,
   INDUSTRY_TYPES,
@@ -62,6 +63,9 @@ function Step1Business({
           placeholder="12 345 678 901"
           maxLength={14}
         />
+        {data.abn.replace(/\s/g, '').length >= 10 && !isValidAbn(data.abn) && (
+          <p className="mt-1 text-sm text-red-700">{ABN_ERROR}</p>
+        )}
       </div>
 
       <div>
@@ -281,7 +285,7 @@ export default function OnboardingForm({ userId }: { userId: string }) {
   function isStepValid(): boolean {
     switch (step) {
       case 1:
-        return formData.businessName.trim().length > 0
+        return (formData.businessName.trim().length > 0) && (!formData.abn.trim() || isValidAbn(formData.abn))
       case 2:
         return formData.state !== '' && formData.industryType !== ''
       case 3:
@@ -313,7 +317,7 @@ export default function OnboardingForm({ userId }: { userId: string }) {
     const { error: dbError } = await supabase.from('businesses').insert({
       user_id: userId,
       name: formData.businessName.trim(),
-      abn: formData.abn.trim() || null,
+      abn: formData.abn.trim() ? formatAbn(formData.abn) : null,
       address: formData.address.trim() || null,
       state: formData.state,
       industry_type: formData.industryType,

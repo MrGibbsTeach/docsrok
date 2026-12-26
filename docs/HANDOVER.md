@@ -2,6 +2,12 @@
 
 Last updated: 18 Oct 2026. Master at `4b936a0`. No business figures, customer data or secrets belong in this file.
 
+## Document quality (26 Dec 2026)
+- `claude-opus-5-6` confirmed working on production (two policies regenerated).
+- `src/lib/documents/output-rules.ts` adds shared rules to every prompt: notes to the owner go after a marker and are stored in `content.owner_notes`, shown on screen only, never in the PDF or Word file. Older documents with a trailing "Check before issuing" section are handled when viewed.
+- Legal figures come only from `src/lib/deposit-rules.ts`. The model is told not to state any others.
+- Users edit name, ABN, address and contact at `/business` (`PATCH /api/business`). ABNs are checked with the checksum.
+
 ## Site conventions (25 Dec 2026)
 - Colours: use the tokens in `globals.css` (`brand`, `ink`, `muted`, `line`, `paper`), never `gray-*` or `orange-*`.
 - `src/lib/documents/sections.ts` lists what is inside each document for the upgrade page. A test fails if it drifts from the prompts.

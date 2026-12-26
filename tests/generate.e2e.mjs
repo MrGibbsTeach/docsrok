@@ -17,7 +17,7 @@ let mock
 
 beforeEach(() => {
   state = {
-    paid: false, docs: [], locked: false, events: [], failTypes: [], calls: 0,
+    paid: false, docs: [], locked: false, events: [], failTypes: [], calls: 0, prompts: [], reply: '# Doc',
     business: {
       id: 'b1', user_id: USER.id, name: 'Test Co', state: 'WA', industry_type: 'landscaping',
       employee_count_range: '1-4', work_activities: ['paving', 'turf_laying'], abn: null, address: null,
@@ -41,18 +41,23 @@ async function handle(req, res) {
   if (url.pathname === '/v1/messages') {
     state.calls++
     const prompt = body.messages[0].content
+    state.prompts.push(prompt)
     if (state.failTypes.some((t) => prompt.includes(t))) {
       return send(400, { type: 'error', error: { type: 'invalid_request_error', message: 'bad request' } })
     }
     return send(200, {
       id: 'm', type: 'message', role: 'assistant', model: body.model, stop_reason: 'end_turn',
-      content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: '# Doc' }],
+      content: [{ type: 'thinking', thinking: '', signature: 's' }, { type: 'text', text: state.reply }],
       usage: { input_tokens: 1, output_tokens: 1 },
     })
   }
   const table = url.pathname.replace('/rest/v1/', '')
   if (table === 'businesses') {
     if (req.method === 'PATCH') {
+      if (!('generation_started_at' in body)) {
+        Object.assign(state.business, body)
+        return send(200, [{ id: 'b1' }])
+      }
       const claim = body.generation_started_at !== null
       if (claim && state.locked) return send(200, [])
       state.locked = claim
@@ -211,4 +216,25 @@ test('someone who has paid cannot be charged again', async () => {
   assert.equal(checkout.status, 409)
   const upgrade = await fetch(`${APP}/upgrade`, { headers: { cookie }, redirect: 'manual' })
   assert.equal(upgrade.headers.get('location')?.endsWith('/dashboard'), true)
+})
+
+test('notes to the owner never reach the saved document', async () => {
+  state.reply = '# Doc\n\nBody\n\n---\n<<<OWNER NOTES>>>\n- Check the ABN'
+  await generate()
+  for (const doc of state.docs) {
+    assert.equal(doc.content.markdown, '# Doc\n\nBody')
+    assert.equal(doc.content.owner_notes, '- Check the ABN')
+  }
+  const quote = state.prompts.find((p) => p.includes('Quote/Proposal Template STRUCTURE'))
+  assert.ok(quote.includes('6.5% from $7,500 to $500,000'))
+})
+
+test('business details can be corrected, but not with a bad ABN', async () => {
+  const patch = (body) => fetch(`${APP}/api/business`, { method: 'PATCH', headers: { cookie }, body: JSON.stringify(body) })
+  assert.equal((await patch({ name: 'Test Co', abn: '1365263111' })).status, 400)
+  assert.equal((await patch({ name: '' })).status, 400)
+  assert.equal((await patch({ name: 'New Name', abn: '51824753556', state: 'VIC' })).status, 200)
+  assert.deepEqual([state.business.name, state.business.abn, state.business.state], ['New Name', '51 824 753 556', 'WA'])
+  const signedOut = await fetch(`${APP}/api/business`, { method: 'PATCH', body: '{}' })
+  assert.equal(signedOut.status, 401)
 })
