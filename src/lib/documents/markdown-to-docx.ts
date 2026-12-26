@@ -14,7 +14,8 @@ const INLINE = /(\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|~~(.+?)~~|`([^`]+)`|\
 type Style = { bold?: boolean; italics?: boolean; strike?: boolean; font?: string }
 
 function inline(text: string, style: Style = {}): ParagraphChild[] {
-  const src = text.replace(/\[x\]/g, '☑') // "[X]" is a placeholder.replace(/\[ \]/g, '☐')
+  // Lower-case only: "[X]" is a placeholder, not a ticked box.
+  const src = text.replace(/\[x\]/g, '☑').replace(/\[ \]/g, '☐')
   const match = INLINE.exec(src)
   if (!match) return src ? [new TextRun({ text: src, ...style })] : []
 
@@ -119,7 +120,10 @@ export async function markdownToDocx(markdown: string, title: string): Promise<B
       }))
       inNumbered = false
     } else {
-      children.push(new Paragraph({ children: inline(text) }))
+      // "**3.2 Acceptance**" and "It may include:" introduce what follows, so
+      // Word must not leave them alone at the bottom of a page.
+      const leadsIn = /^\*\*[^*]+\*\*$/.test(text) || text.endsWith(':')
+      children.push(new Paragraph({ keepNext: leadsIn, children: inline(text) }))
       inNumbered = false
     }
   }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { markdownToDocx } from '@/lib/documents/markdown-to-docx'
+import { splitOwnerNotes } from '@/lib/documents/output-rules'
 import { track } from '@/lib/analytics/track'
 
 export const dynamic = 'force-dynamic'
@@ -25,7 +26,7 @@ export async function GET(
     .single()
   if (!doc) return new NextResponse('Not found', { status: 404 })
 
-  const markdown = (doc.content as { markdown?: string })?.markdown ?? ''
+  const { markdown } = splitOwnerNotes((doc.content as { markdown?: string })?.markdown ?? '')
   const file = await markdownToDocx(markdown, doc.title)
   await track('document_downloaded', user.id, { doc_type: doc.type })
 

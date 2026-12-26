@@ -153,7 +153,10 @@ export default async function DashboardPage({
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">{business.name}</h1>
           <p className="text-sm text-muted mt-1">
-            {business.state} · {business.industry_type.replace(/_/g, ' ')}
+            {business.state} · {business.industry_type.replace(/_/g, ' ')}{' · '}
+            <a href="/business" className="text-brand underline">
+              Edit details
+            </a>
           </p>
         </div>
 
