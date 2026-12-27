@@ -17,7 +17,7 @@ let mock
 
 beforeEach(() => {
   state = {
-    paid: false, docs: [], locked: false, events: [], failTypes: [], calls: 0, prompts: [], reply: '# Doc',
+    paid: false, docs: [], locked: false, events: [], failTypes: [], calls: 0, prompts: [], emails: [], emailLog: [], reply: '# Doc',
     business: {
       id: 'b1', user_id: USER.id, name: 'Test Co', state: 'WA', industry_type: 'landscaping',
       employee_count_range: '1-4', work_activities: ['paving', 'turf_laying'], abn: null, address: null,
@@ -52,6 +52,17 @@ async function handle(req, res) {
     })
   }
   const table = url.pathname.replace('/rest/v1/', '')
+  if (table === 'profiles') {
+    const row = { id: USER.id, email: USER.email, full_name: 'Sam Smith' }
+    return send(200, single ? row : [row])
+  }
+  if (table === 'email_log') {
+    if (req.method === 'DELETE') { state.emailLog = []; return send(200, []) }
+    if (state.emailLog.includes(body.template)) return send(409, { code: '23505', message: 'duplicate' })
+    state.emailLog.push(body.template)
+    return send(201, undefined)
+  }
+  if (url.pathname === '/emails') { state.emails.push(body); return send(200, { id: 'e1' }) }
   if (table === 'businesses') {
     if (req.method === 'PATCH') {
       if (!('generation_started_at' in body)) {
@@ -114,7 +125,7 @@ before(async () => {
     env: {
       ...process.env, NEXT_PUBLIC_SUPABASE_URL: MOCK, NEXT_PUBLIC_SUPABASE_ANON_KEY: 'x',
       SUPABASE_SERVICE_ROLE_KEY: 'x', ANTHROPIC_API_KEY: 'x', ANTHROPIC_BASE_URL: MOCK,
-      STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_test', STRIPE_PRICE_CORE: 'price_x', RESEND_API_KEY: 're_x',
+      STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_test', STRIPE_PRICE_CORE: 'price_x', RESEND_API_KEY: 're_x', RESEND_BASE_URL: MOCK,
     },
   })
   for (let i = 0; i < 60; i++) {
@@ -199,11 +210,17 @@ async function stripeEvent(type, object, secret = 'whsec_test') {
 }
 
 test('payment unlocks, only a full refund locks again, forged events do nothing', async () => {
-  const purchase = { mode: 'payment', customer: 'cus_1', metadata: { supabase_user_id: USER.id } }
+  const purchase = { mode: 'payment', amount_total: 14900, currency: 'aud', customer: 'cus_1', metadata: { supabase_user_id: USER.id } }
   assert.equal(await stripeEvent('checkout.session.completed', purchase, 'wrong'), 400)
   assert.equal(state.paid, false)
   assert.equal(await stripeEvent('checkout.session.completed', purchase), 200)
   assert.equal(state.paid, true)
+  // Stripe can deliver the same event twice; the customer gets one email.
+  await stripeEvent('checkout.session.completed', purchase)
+  assert.equal(state.emails.length, 1)
+  assert.equal(state.emails[0].reply_to, 'support@docsrok.com')
+  assert.match(state.emails[0].html, /\$149\.00 AUD/)
+  assert.doesNotMatch(state.emails[0].html, /month|billing date/i)
   await stripeEvent('charge.refunded', { customer: 'cus_1', refunded: false, amount_refunded: 2000 })
   assert.equal(state.paid, true)
   await stripeEvent('charge.refunded', { customer: 'cus_1', refunded: true, amount_refunded: 14900 })

@@ -16,6 +16,7 @@ Last updated: 18 Oct 2026. Master at `4b936a0`. No business figures, customer da
 - `public/<key>.txt` is the IndexNow key. Do not delete it.
 
 ## Generation and payments (25 Dec 2026)
+- **28 Dec 2026, emails and free templates:** buyers now get one confirmation email (`src/lib/email/purchase.ts`, claimed via `email_log` template `purchase`). All mail has reply-to support@docsrok.com. Refunded users (`canceled`) no longer get sales nudges. Free Word templates share `FreeTemplatePage.tsx` and `src/lib/free-resources.ts` (home page, hub and sitemap read that list). State variation rules live in `resources/variation-form-template/page.tsx`: re-check Victoria before 31 March 2027. Trigger functions can no longer be called through the API (migration `20261227000000`).
 - **Model:** set only in `src/lib/documents/claude.ts`. `claude-opus-4-5` retires 22 Jan 2027, so this moved to `claude-opus-5-6` with `claude-opus-5-5` as fallback. Thinking is always on: read blocks by type, and thinking counts towards `max_tokens`.
 - Each document is saved as it finishes. A run stops starting new ones after 140 s and returns `remaining`; calling again fills the gaps.
 - `PurchaseProgress` runs on `/dashboard?success=true`: waits for the webhook, then writes the full set.

@@ -56,6 +56,7 @@ function table(lines: string[]): Table {
     columnWidths: Array(columns).fill(width),
     rows: rows.map((row, r) =>
       new TableRow({
+        cantSplit: true,
         tableHeader: hasHeader && r === 0,
         children: Array.from({ length: columns }, (_, c) =>
           new TableCell({

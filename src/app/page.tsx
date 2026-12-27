@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { FREE_RESOURCES } from '@/lib/free-resources'
 import { Inbox, FileWarning, Banknote, Check, Plus, ArrowRight } from 'lucide-react'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { DOCUMENT_TYPES } from '@/lib/document-types'
@@ -140,6 +141,7 @@ function structuredData() {
         '@id': `${SITE_URL}/#organization`,
         name: SITE_NAME,
         url: SITE_URL,
+        email: 'support@docsrok.com',
         description: 'Business paperwork for Australian trade businesses.',
         areaServed: { '@type': 'Country', name: 'Australia' },
       },
@@ -342,6 +344,24 @@ export default function HomePage() {
               Start free, no credit card
               <ArrowRight className="h-4 w-4" />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Free tools: useful on their own, and how search engines find them */}
+      <section className="border-t border-line px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-4xl">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Free tools, no signup
+          </h2>
+          <p className="mt-4 max-w-2xl text-muted">Use these on your next job, whether or not you try Docs Rok.</p>
+          <div className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
+            {FREE_RESOURCES.map((r) => (
+              <Link key={r.href} href={r.href} className="bg-paper p-6 transition-colors hover:bg-brand-light">
+                <h3 className="font-display text-lg font-bold text-ink">{r.title}</h3>
+                <p className="mt-1 text-sm text-muted">{r.text}</p>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

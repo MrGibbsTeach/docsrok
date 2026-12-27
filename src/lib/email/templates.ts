@@ -11,11 +11,11 @@ const base = (content: string, unsubscribeUrl?: string) => `
   <style>
     body { margin: 0; padding: 0; background: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
     .wrapper { max-width: 560px; margin: 40px auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e5e7eb; }
-    .header { background: #ea580c; padding: 28px 32px; }
+    .header { background: #c2410c; padding: 28px 32px; }
     .header h1 { margin: 0; color: #ffffff; font-size: 22px; font-weight: 700; }
     .body { padding: 32px; color: #374151; font-size: 15px; line-height: 1.6; }
     .body p { margin: 0 0 16px; }
-    .cta { display: inline-block; margin: 8px 0 24px; padding: 13px 28px; background: #ea580c; color: #ffffff !important; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; }
+    .cta { display: inline-block; margin: 8px 0 24px; padding: 13px 28px; background: #c2410c; color: #ffffff !important; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; }
     .list { padding-left: 20px; margin: 0 0 16px; }
     .list li { margin-bottom: 6px; }
     .divider { border: none; border-top: 1px solid #e5e7eb; margin: 24px 0; }
@@ -60,6 +60,7 @@ export function welcomeEmail(params: {
       <p>We've generated one Standard Operating Procedure and one quote/proposal template,
       customised to your business:</p>
       <a href="${appUrl}/dashboard" class="cta">View my documents →</a>
+      <p>You can download each one in Word and change anything you like.</p>
       <p>Want the full set — the remaining SOPs, subcontractor pack, and every business policy
       document? Unlock everything for a one-time $149, no subscription.</p>
       <hr class="divider" />
@@ -101,7 +102,7 @@ export function nudgeDay2(params: { name: string; userId: string }) {
 
 export function nudgeDay7(params: { name: string; userId: string }) {
   return {
-    subject: 'The other 15 documents',
+    subject: 'The rest of your documents',
     html: base(`
       <p>Hi ${params.name || 'there'},</p>
       <p>You have two of your documents. The full set adds the other seven core-process
@@ -154,88 +155,20 @@ export function nudgeOngoing(params: { name: string; userId: string }) {
   }
 }
 
-// ── Trial ending soon (send at day 11 or 12) ──────────────────
+// ── Purchase confirmed (transactional, so no unsubscribe link) ─
 
-export function trialEndingEmail(params: {
-  name: string
-  daysLeft: number
-  trialEndsAt: string
-}) {
-  const trialDate = new Date(params.trialEndsAt).toLocaleDateString('en-AU', {
-    day: 'numeric', month: 'long', year: 'numeric',
-  })
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.docsrok.com'
-
+export function purchaseConfirmedEmail(params: { name: string; amount: string | null }) {
   return {
-    subject: `Your Docs Rok trial ends in ${params.daysLeft} days`,
+    subject: 'You have full access to Docs Rok',
     html: base(`
       <p>Hi ${params.name || 'there'},</p>
-      <p>Your free trial ends on <strong>${trialDate}</strong> — that's ${params.daysLeft} days away.</p>
-      <p>To keep accessing your business documents, upgrade to a paid plan:</p>
-      <ul class="list">
-        <li><strong>Core — $79/month</strong> — SOPs, quote templates, any Australian state</li>
-        <li><strong>Plus — $129/month</strong> — Core + subcontractor packs + all policies</li>
-        <li><strong>Team — $199/month</strong> — Plus + up to 5 team members</li>
-      </ul>
-      <a href="${appUrl}/upgrade" class="cta">Upgrade now →</a>
-      <p>If you have any questions, reply to this email — we're happy to help.</p>
-    `),
-  }
-}
-
-// ── Trial expired ─────────────────────────────────────────────
-
-export function trialExpiredEmail(params: { name: string }) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.docsrok.com'
-
-  return {
-    subject: 'Your Docs Rok trial has ended',
-    html: base(`
-      <p>Hi ${params.name || 'there'},</p>
-      <p>Your 14-day trial has ended. Your documents are still saved — upgrade to regain access.</p>
-      <a href="${appUrl}/upgrade" class="cta">Choose a plan →</a>
-      <p>Plans start at $79/month with no lock-in contracts. Cancel anytime.</p>
-    `),
-  }
-}
-
-// ── Payment confirmed ─────────────────────────────────────────
-// Transactional receipt, not marketing — no unsubscribe link. Someone who
-// just paid still needs their payment confirmations regardless of marketing
-// opt-out status.
-
-export function paymentConfirmedEmail(params: {
-  name: string
-  plan: string
-  amount: string
-  nextBillingDate: string
-}) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.docsrok.com'
-
-  return {
-    subject: `Docs Rok — payment confirmed (${params.plan} plan)`,
-    html: base(`
-      <p>Hi ${params.name || 'there'},</p>
-      <p>Payment confirmed. You're now on the <strong>${params.plan}</strong> plan.</p>
-      <table style="border-collapse:collapse; width:100%; margin-bottom:16px;">
-        <tr>
-          <td style="padding:8px 0; color:#6b7280; width:40%;">Plan</td>
-          <td style="padding:8px 0; font-weight:600;">${params.plan}</td>
-        </tr>
-        <tr>
-          <td style="padding:8px 0; color:#6b7280;">Amount</td>
-          <td style="padding:8px 0; font-weight:600;">${params.amount}/month</td>
-        </tr>
-        <tr>
-          <td style="padding:8px 0; color:#6b7280;">Next billing date</td>
-          <td style="padding:8px 0;">${params.nextBillingDate}</td>
-        </tr>
-      </table>
-      <a href="${appUrl}/dashboard" class="cta">Go to dashboard →</a>
-      <p style="font-size:13px; color:#6b7280;">
-        Manage your subscription, download invoices, or cancel anytime from your
-        <a href="${appUrl}/api/stripe/portal" style="color:#ea580c;">billing portal</a>.
-      </p>
+      <p>Thanks for buying Docs Rok.${params.amount ? ` Your payment of <strong>${params.amount}</strong> went through.` : ''}
+      It's a one-time payment, so there is nothing to renew or cancel.</p>
+      <p>Your dashboard writes the full set after you pay. It takes a few minutes, and each
+      document appears there as it's finished. If you closed the page early, open it again
+      and use the button to write the rest.</p>
+      <a href="${appUrl()}/dashboard" class="cta">Open my dashboard &rarr;</a>
+      <p>Need a receipt, or something not right with a document? Reply to this email.</p>
     `),
   }
 }
