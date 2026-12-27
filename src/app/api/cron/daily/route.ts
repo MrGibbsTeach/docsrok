@@ -86,7 +86,8 @@ export async function GET(request: Request) {
     const { data: candidates, error } = await supabase
       .from('subscriptions')
       .select('user_id, status, profiles!inner (id, email, full_name, created_at, marketing_opt_out)')
-      .neq('status', 'active')
+      // 'canceled' means they bought and were refunded: never pitch to them again.
+      .not('status', 'in', '(active,canceled)')
       .eq('profiles.marketing_opt_out', false)
       .gte('profiles.created_at', start)
       .lt('profiles.created_at', end)
@@ -150,7 +151,8 @@ export async function GET(request: Request) {
     const { data: candidates, error } = await supabase
       .from('subscriptions')
       .select('user_id, status, profiles!inner (id, email, full_name, created_at, marketing_opt_out)')
-      .neq('status', 'active')
+      // 'canceled' means they bought and were refunded: never pitch to them again.
+      .not('status', 'in', '(active,canceled)')
       .eq('profiles.marketing_opt_out', false)
       .lte('profiles.created_at', cutoff)
 

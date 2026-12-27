@@ -7,6 +7,9 @@ const resend = new Resend(process.env.RESEND_API_KEY ?? 'missing')
 // Resend — every send silently 403'd until this was caught on 2026-09-14.)
 const FROM = process.env.RESEND_FROM_EMAIL ?? 'Docs Rok <noreply@docsrok.com>'
 
+// Several emails ask people to reply, and nobody reads the noreply address.
+const REPLY_TO = 'support@docsrok.com'
+
 export interface SendEmailOptions {
   to: string
   subject: string
@@ -26,7 +29,7 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions): Promis
   }
 
   try {
-    const { error } = await resend.emails.send({ from: FROM, to, subject, html })
+    const { error } = await resend.emails.send({ from: FROM, replyTo: REPLY_TO, to, subject, html })
     if (error) {
       console.error('Resend error:', error)
       return false

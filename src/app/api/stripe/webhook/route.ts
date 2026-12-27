@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 import { track } from '@/lib/analytics/track'
+import { sendPurchaseEmail } from '@/lib/email/purchase'
 
 // Map Stripe price ID to our plan names
 function planFromPrice(priceId: string | undefined): 'core' | 'plus' | 'team' {
@@ -112,6 +113,7 @@ export async function POST(request: Request) {
             amount_total: session.amount_total,
             currency: session.currency,
           })
+          await sendPurchaseEmail(userId, session.amount_total, session.currency)
           break
         }
 
